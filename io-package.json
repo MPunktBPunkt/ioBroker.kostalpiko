@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "kostalpiko",
-    "version": "0.6.32",
+    "version": "0.6.33",
     "news": {
+      "0.6.33": {
+        "de": "Review PR #6484: englische Web-UI, E-Mail-Berichte, Wetter-Labels, History-Meta-States",
+        "en": "Review PR #6484: English web UI, e-mail reports, weather labels, history meta-states",
+        "ru": "Review PR #6484: английский UI, отчёты e-mail, метки погоды, meta history",
+        "pt": "Review PR #6484: UI em inglês, relatórios e-mail, labels meteorológicos, meta history",
+        "nl": "Review PR #6484: Engelse web-UI, e-mailrapporten, weerlabels, history-meta-states",
+        "fr": "Review PR #6484 : UI web en anglais, rapports e-mail, libellés météo, meta history",
+        "it": "Review PR #6484: web UI in inglese, report e-mail, etichette meteo, meta history",
+        "es": "Review PR #6484: UI web en inglés, informes e-mail, etiquetas meteorológicas, meta history",
+        "pl": "Review PR #6484: angielskie UI, raporty e-mail, etykiety pogody, meta history",
+        "uk": "Review PR #6484: англійський UI, звіти e-mail, мітки погоди, meta history",
+        "zh-cn": "Review PR #6484：英文 Web UI、邮件报告、天气标签、历史元状态"
+      },
       "0.6.32": {
         "de": "ioBroker-Review: englische Logs/State-Namen, i18n, Node 26, INSTALLATION.md entfernt",
         "en": "ioBroker review: English logs/state names, i18n, Node 26, removed INSTALLATION.md",

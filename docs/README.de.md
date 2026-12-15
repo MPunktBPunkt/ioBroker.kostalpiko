@@ -1,9 +1,9 @@
 # ioBroker Kostal PIKO Adapter
 
-[![Version](https://img.shields.io/badge/version-0.6.15-blue.svg)](https://github.com/MPunktBPunkt/iobroker.kostalpiko/releases)
+[![Version](https://img.shields.io/badge/version-0.6.33-blue.svg)](https://github.com/MPunktBPunkt/ioBroker.kostalpiko/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](./LICENSE)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-00457C.svg?logo=paypal)](https://www.paypal.com/donate/?business=martin%40bchmnn.de&currency_code=EUR)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D16-brightgreen.svg)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
 
 **Live-Monitoring, 15-Minuten-Historie und Langzeit-Ertrag** für Kostal PIKO-Wechselrichter – direkt über den eingebauten HTTP-Webserver, ohne Portal-Zwang.  
 Messwerte als ioBroker-Datenpunkte, optionale **InfluxDB**-Anbindung für Grafana, eingebautes **Engineer-Dashboard** im Browser.

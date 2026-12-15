@@ -351,7 +351,7 @@ class KostalPikoAdapter extends utils.Adapter {
         this._nodes = {};
         this._pikoEpoch = null; // Unix-Sekunden (Geräteinbetriebnahme)
         this._lastImportedTs = 0; // ms - zuletzt importierter Timestamp
-        this._lastImportIso = null; // ISO-Zeitpunkt des letzten History-Imports
+        this._lastImportIso = null; // ISO-Timestamp des letzten History-Imports
         this._lastHistoryFetch = 0;
         this._lastStaleHistoryFetch = 0;
         this._historyCachePath = null;
@@ -973,50 +973,50 @@ class KostalPikoAdapter extends utils.Adapter {
     _weatherLabelFromMetrics(cloudPct, sunshineH, weatherCode) {
         if (cloudPct != null) {
             if (cloudPct <= 15) {
-                return 'Sonnig';
+                return 'Sunny';
             }
             if (cloudPct <= 35) {
-                return 'Überwiegend sonnig';
+                return 'Mostly sunny';
             }
             if (cloudPct <= 60) {
-                return 'Teilweise bewölkt';
+                return 'Partly cloudy';
             }
             if (cloudPct <= 85) {
-                return 'Bewölkt';
+                return 'Cloudy';
             }
-            return 'Stark bewölkt';
+            return 'Heavily overcast';
         }
         if (sunshineH != null && sunshineH >= 10) {
-            return 'Sonnig';
+            return 'Sunny';
         }
         return weatherCode != null ? this._wmoLabel(weatherCode) : null;
     }
 
     _wmoLabel(code) {
         const labels = {
-            0: 'Klar',
-            1: 'Überwiegend klar',
-            2: 'Teilweise bewölkt',
-            3: 'Bewölkt',
-            45: 'Neblig',
-            48: 'Neblig',
-            51: 'Leichter Nieselregen',
-            53: 'Nieselregen',
-            55: 'Starker Nieselregen',
-            61: 'Leichter Regen',
-            63: 'Regen',
-            65: 'Starker Regen',
-            71: 'Leichter Schneefall',
-            73: 'Schneefall',
-            75: 'Starker Schneefall',
-            80: 'Regenschauer',
-            81: 'Regenschauer',
-            82: 'Starke Regenschauer',
-            95: 'Gewitter',
-            96: 'Gewitter mit Hagel',
-            99: 'Gewitter mit Hagel',
+            0: 'Clear',
+            1: 'Mainly clear',
+            2: 'Partly cloudy',
+            3: 'Overcast',
+            45: 'Foggy',
+            48: 'Foggy',
+            51: 'Light drizzle',
+            53: 'Drizzle',
+            55: 'Heavy drizzle',
+            61: 'Light rain',
+            63: 'Rain',
+            65: 'Heavy rain',
+            71: 'Light snow',
+            73: 'Snow',
+            75: 'Heavy snow',
+            80: 'Rain showers',
+            81: 'Rain showers',
+            82: 'Heavy rain showers',
+            95: 'Thunderstorm',
+            96: 'Thunderstorm with hail',
+            99: 'Thunderstorm with hail',
         };
-        return labels[code] || `Wettercode ${code}`;
+        return labels[code] || `Weather code ${code}`;
     }
 
     async _geocodePlz(plz) {
@@ -1104,7 +1104,7 @@ class KostalPikoAdapter extends utils.Adapter {
     }
 
     _explainErrorCode(code) {
-        return PIKO_ERROR_HINTS[code] || `Ereigniscode ${code} (Details: Kostal PIKO Dokumentation)`;
+        return PIKO_ERROR_HINTS[code] || `Event code ${code} (see Kostal PIKO documentation)`;
     }
 
     _formatErrorCodesHtml(codes) {
@@ -1115,7 +1115,7 @@ class KostalPikoAdapter extends utils.Adapter {
             .map(c => `<li><strong>${c}</strong>: ${this._escHtml(this._explainErrorCode(c))}</li>`)
             .join('');
         return (
-            `<p class="warn" style="margin:8px 0 4px;">⚠️ Fehlercodes im Tagesverlauf</p>` +
+            `<p class="warn" style="margin:8px 0 4px;">⚠️ Error codes during the day</p>` +
             `<ul style="margin:0 0 12px 18px;padding:0;font-size:10px;">${items}</ul>`
         );
     }
@@ -1233,11 +1233,11 @@ class KostalPikoAdapter extends utils.Adapter {
             return '';
         }
         const parts = [
-            w.weather && `Bedingungen: ${w.weather}`,
-            w.sunshineH != null && `Sonnenschein: ${w.sunshineH} h`,
-            w.tempMax != null && `Max-Temp.: ${w.tempMax} °C`,
-            w.cloudPct != null && `Bewölkung: ${w.cloudPct} %`,
-            w.precipMm != null && w.precipMm > 0 && `Niederschlag: ${w.precipMm} mm`,
+            w.weather && `Conditions: ${w.weather}`,
+            w.sunshineH != null && `Sunshine: ${w.sunshineH} h`,
+            w.tempMax != null && `Max temp.: ${w.tempMax} °C`,
+            w.cloudPct != null && `Cloud cover: ${w.cloudPct} %`,
+            w.precipMm != null && w.precipMm > 0 && `Precipitation: ${w.precipMm} mm`,
         ].filter(Boolean);
         return parts.join(' · ');
     }
@@ -1544,7 +1544,7 @@ class KostalPikoAdapter extends utils.Adapter {
                 );
             }
 
-            // Zeitpunkt des HTTP-Abrufs merken (für Epochen-Berechnung)
+            // Timestamp des HTTP-Abrufs merken (für Epochen-Berechnung)
             const fetchUnixSec = Math.floor(Date.now() / 1000);
             let raw;
             try {
@@ -1912,13 +1912,13 @@ class KostalPikoAdapter extends utils.Adapter {
         }
         const w = [];
         if (voltage > inv.dcMaxV) {
-            w.push(`Spannung ${voltage}V > Udcmax ${inv.dcMaxV}V`);
+            w.push(`Voltage ${voltage}V > Udcmax ${inv.dcMaxV}V`);
         }
         if (voltage < inv.dcMinV && current > 0.1) {
-            w.push(`Spannung ${voltage}V < Udcmin ${inv.dcMinV}V`);
+            w.push(`Voltage ${voltage}V < Udcmin ${inv.dcMinV}V`);
         }
         if (inv.dcMaxA && current > inv.dcMaxA) {
-            w.push(`Strom ${current}A > Idmax ${inv.dcMaxA}A`);
+            w.push(`Current ${current}A > Idmax ${inv.dcMaxA}A`);
         }
         return { ok: !w.length, warnings: w };
     }
@@ -2734,18 +2734,18 @@ class KostalPikoAdapter extends utils.Adapter {
         const years = this._getYieldsYears(months, data.extraYears);
 
         const monthNames = [
-            'Januar',
-            'Februar',
-            'März',
+            'January',
+            'February',
+            'March',
             'April',
-            'Mai',
-            'Juni',
-            'Juli',
+            'May',
+            'June',
+            'July',
             'August',
             'September',
-            'Oktober',
+            'October',
             'November',
-            'Dezember',
+            'December',
         ];
         const grid = [];
         const monthStats = [];
@@ -2912,18 +2912,16 @@ class KostalPikoAdapter extends utils.Adapter {
                 }
             }
             await this._saveMonthlyYields();
-            return { ok: true, message: 'Einstellungen gespeichert' };
+            return { ok: true, message: 'Settings saved' };
         }
 
         if (action === 'refreshAuto') {
             const result = await this._refreshAutoYields({ force: !!body.force });
             const range =
-                result.historyFrom && result.historyTo
-                    ? ` (Historie: ${result.historyFrom} – ${result.historyTo})`
-                    : '';
+                result.historyFrom && result.historyTo ? ` (history: ${result.historyFrom} – ${result.historyTo})` : '';
             return {
                 ok: true,
-                message: `${result.updated} Monat(e) aus Historie berechnet${range}`,
+                message: `${result.updated} month(s) calculated from history${range}`,
                 ...result,
             };
         }
@@ -2937,14 +2935,12 @@ class KostalPikoAdapter extends utils.Adapter {
                 force: true,
             });
             const range =
-                result.historyFrom && result.historyTo
-                    ? `${result.historyFrom} – ${result.historyTo}`
-                    : 'keine Historie';
+                result.historyFrom && result.historyTo ? `${result.historyFrom} – ${result.historyTo}` : 'no history';
             let msg =
-                `${result.updated} Monat(e) neu berechnet (ab ${String(fromMonth).padStart(2, '0')}/${fromYear}). ` +
-                `Historie im Cache: ${range}.`;
+                `${result.updated} month(s) recalculated (from ${String(fromMonth).padStart(2, '0')}/${fromYear}). ` +
+                `History in cache: ${range}.`;
             if (result.historyFrom && result.historyFrom > `${fromYear}-${String(fromMonth).padStart(2, '0')}-01`) {
-                msg += ` Ältere Monate fehlen in der Historie – Backup/Import nutzen oder scripts/combine-yields.js auf dem Server.`;
+                msg += ` Older months are missing from history – use backup/import or scripts/combine-yields.js on the server.`;
             }
             return { ok: true, message: msg, ...result };
         }
@@ -2981,7 +2977,7 @@ class KostalPikoAdapter extends utils.Adapter {
             await this._saveMonthlyYields({ force: true });
             return {
                 ok: true,
-                message: `${Object.keys(data.months).length} Monate aus Backup wiederhergestellt`,
+                message: `${Object.keys(data.months).length} months restored from backup`,
             };
         }
 
@@ -3011,7 +3007,7 @@ class KostalPikoAdapter extends utils.Adapter {
             await this._saveMonthlyYields({ force: true });
             return {
                 ok: true,
-                message: `${Object.keys(this._monthlyYields.months).length} Monate aus InfluxDB (${mode})`,
+                message: `${Object.keys(this._monthlyYields.months).length} months from InfluxDB (${mode})`,
             };
         }
 
@@ -3024,7 +3020,7 @@ class KostalPikoAdapter extends utils.Adapter {
                 }
             });
             await this._saveMonthlyYields();
-            return { ok: true, message: `${cleared} automatische Einträge entfernt` };
+            return { ok: true, message: `${cleared} automatic entries removed` };
         }
 
         if (action === 'addYear') {
@@ -3040,7 +3036,7 @@ class KostalPikoAdapter extends utils.Adapter {
                 this._monthlyYields.extraYears.sort((a, b) => a - b);
             }
             await this._saveMonthlyYields();
-            return { ok: true, message: `Jahr ${year} hinzugefügt` };
+            return { ok: true, message: `Year ${year} added` };
         }
 
         if (action === 'fillYears') {
@@ -3065,7 +3061,7 @@ class KostalPikoAdapter extends utils.Adapter {
             }
             this._monthlyYields.extraYears.sort((a, b) => a - b);
             await this._saveMonthlyYields();
-            return { ok: true, message: `${added} Jahr(e) hinzugefügt (${from}–${to})` };
+            return { ok: true, message: `${added} year(s) added (${from}–${to})` };
         }
 
         if (action === 'removeYear') {
@@ -3082,7 +3078,7 @@ class KostalPikoAdapter extends utils.Adapter {
                 }
             }
             await this._saveMonthlyYields();
-            return { ok: true, message: `Jahr ${year} entfernt` };
+            return { ok: true, message: `Year ${year} removed` };
         }
 
         if (action === 'import') {
@@ -3147,7 +3143,7 @@ class KostalPikoAdapter extends utils.Adapter {
             }
 
             await this._saveMonthlyYields({ force: true });
-            return { ok: true, message: `${imported} Monatswerte importiert (${mode})` };
+            return { ok: true, message: `${imported} monthly values imported (${mode})` };
         }
 
         throw new Error('Unknown action');
@@ -3156,28 +3152,36 @@ class KostalPikoAdapter extends utils.Adapter {
     _importYieldsCsv(csv, mode) {
         const monthNames = {
             januar: 1,
+            january: 1,
             jan: 1,
             februar: 2,
+            february: 2,
             feb: 2,
             märz: 3,
+            march: 3,
             mar: 3,
             maerz: 3,
             april: 4,
             apr: 4,
             mai: 5,
+            may: 5,
             juni: 6,
+            june: 6,
             jun: 6,
             juli: 7,
+            july: 7,
             jul: 7,
             august: 8,
             aug: 8,
             september: 9,
             sep: 9,
             oktober: 10,
+            october: 10,
             okt: 10,
             november: 11,
             nov: 11,
             dezember: 12,
+            december: 12,
             dez: 12,
         };
         const lines = csv
@@ -3253,7 +3257,7 @@ class KostalPikoAdapter extends utils.Adapter {
     _exportYieldsCsv() {
         const resp = this._buildYieldsApiResponse();
         const sep = ';';
-        const header = ['Monat', ...resp.years.map(y => `${y} [Wh]`)].join(sep);
+        const header = ['Month', ...resp.years.map(y => `${y} [Wh]`)].join(sep);
         const rows = resp.grid.map(row => {
             const vals = resp.years.map(y => {
                 const wh = row.cells[y]?.wh;
@@ -3261,7 +3265,7 @@ class KostalPikoAdapter extends utils.Adapter {
             });
             return [row.name, ...vals].join(sep);
         });
-        const sum = ['Σ Jahr [Wh]', ...resp.years.map(y => resp.yearTotals[y] || '')].join(sep);
+        const sum = ['Σ Year [Wh]', ...resp.years.map(y => resp.yearTotals[y] || '')].join(sep);
         return [header, ...rows, sum].join('\n');
     }
 
@@ -3661,7 +3665,7 @@ class KostalPikoAdapter extends utils.Adapter {
         while ((m = re.exec(html)) !== null) {
             r[`info.analog${m[1]}`] = parseFloat(m[2].replace(',', '.'));
         }
-        const mm = html.match(/Modemstatus:\s*<b>([^<]+)<\/b>/i);
+        const mm = html.match(/Modem status:\s*<b>([^<]+)<\/b>/i);
         if (mm) {
             r['info.modemStatus'] = mm[1].trim();
         }
@@ -3910,7 +3914,7 @@ class KostalPikoAdapter extends utils.Adapter {
         const dow = now.getDay(); // 0=So, 1=Mo
         const dom = now.getDate(); // 1–31
 
-        // Tagesbericht
+        // Daily report
         if (this._cfg.notifyDaily && hhmm === this._cfg.notifyDailyTime) {
             const key = `daily-${now.toDateString()}`;
             if (this._lastNotifySent.daily !== key) {
@@ -3918,7 +3922,7 @@ class KostalPikoAdapter extends utils.Adapter {
                 this._sendDailyReport().catch(e => this._log('WARN', `Daily report: ${e.message}`));
             }
         }
-        // Wochenbericht (Montag)
+        // Weekly report (Montag)
         if (this._cfg.notifyWeekly && dow === 1 && hhmm === this._cfg.notifyWeeklyTime) {
             const key = `weekly-${now.toDateString()}`;
             if (this._lastNotifySent.weekly !== key) {
@@ -3926,7 +3930,7 @@ class KostalPikoAdapter extends utils.Adapter {
                 this._sendWeeklyReport().catch(e => this._log('WARN', `Weekly report: ${e.message}`));
             }
         }
-        // Monatsbericht (1. des Monats)
+        // Monthly report (1. des Monats)
         if (this._cfg.notifyMonthly && dom === 1 && hhmm === this._cfg.notifyMonthlyTime) {
             const key = `monthly-${now.toDateString()}`;
             if (this._lastNotifySent.monthly !== key) {
@@ -3995,7 +3999,7 @@ class KostalPikoAdapter extends utils.Adapter {
         if (!kwp) {
             return '';
         }
-        return `📐 Spez. Ertrag: ${(kwh / kwp).toFixed(2)} kWh/kWp (Anlage: ${kwp.toFixed(2)} kWp)\n`;
+        return `📐 Specific yield: ${(kwh / kwp).toFixed(2)} kWh/kWp (system: ${kwp.toFixed(2)} kWp)\n`;
     }
 
     _escHtml(s) {
@@ -4063,9 +4067,9 @@ body{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#1a1a1a;margin:
 
     _reportPageHtml(title, subtitle, bodyHtml, testMode) {
         const testBanner = testMode
-            ? '<p class="warn" style="margin:0 0 10px;">⚠️ TESTBERICHT – Vorschau, nicht der geplante Versand</p>'
+            ? '<p class="warn" style="margin:0 0 10px;">⚠️ TEST REPORT – preview, not the scheduled send</p>'
             : '';
-        return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${this._escHtml(title)}</title><style>${this._reportBaseCss()}</style></head><body>
 <div class="page">${testBanner}
 <div class="hdr"><h1>${this._escHtml(title)}</h1><div class="sub">${this._escHtml(subtitle)}</div></div>
@@ -4085,7 +4089,7 @@ ${bodyHtml}
     }
 
     _berlinTimeLabel(ts) {
-        return new Intl.DateTimeFormat('de-DE', {
+        return new Intl.DateTimeFormat('en-GB', {
             timeZone: 'Europe/Berlin',
             hour: '2-digit',
             minute: '2-digit',
@@ -4182,13 +4186,13 @@ ${rects}${xLabels}
     _weatherReportHtml(reportDateKey, weatherOverride) {
         const w = weatherOverride || (this._lastWeather?.date === reportDateKey ? this._lastWeather : null);
         if (!w) {
-            return `<div class="weather"><h3>🌤 Wetter</h3><p>Keine Wetterdaten für ${this._escHtml(reportDateKey)} – PLZ in der Konfiguration hinterlegen.</p></div>`;
+            return `<div class="weather"><h3>🌤 Weather</h3><p>No weather data for ${this._escHtml(reportDateKey)} – set postal code in configuration.</p></div>`;
         }
         const dateNote = w.historical
-            ? `${reportDateKey}${w.place ? ` · ${w.place}` : ''} (Archiv)`
+            ? `${reportDateKey}${w.place ? ` · ${w.place}` : ''} (archive)`
             : w.date === reportDateKey
-              ? `Stand ${w.date}${w.place ? ` · ${w.place}` : ''}`
-              : `Region ${w.place || w.plz} (Vorschau, Berichtstag: ${reportDateKey})`;
+              ? `As of ${w.date}${w.place ? ` · ${w.place}` : ''}`
+              : `Region ${w.place || w.plz} (preview, report day: ${reportDateKey})`;
         const precipParts = [];
         if (w.historical) {
             if (w.precipMm != null && w.precipMm > 0) {
@@ -4196,25 +4200,25 @@ ${rects}${xLabels}
             }
         } else {
             if (w.precipMm != null) {
-                precipParts.push(`${w.precipMm} mm bisher`);
+                precipParts.push(`${w.precipMm} mm so far`);
             }
             if (w.precipCurrent != null && w.precipCurrent > 0) {
-                precipParts.push(`aktuell ${w.precipCurrent} mm/h`);
+                precipParts.push(`now ${w.precipCurrent} mm/h`);
             }
             if (w.precipForecast != null && w.precipForecast > 0) {
-                precipParts.push(`Prognose Tag ${w.precipForecast} mm`);
+                precipParts.push(`Forecast today ${w.precipForecast} mm`);
             }
         }
         const parts = [
-            w.weather && `Bedingungen: ${w.weather}`,
-            w.sunshineH != null && `Sonnenschein: ${w.sunshineH} h`,
-            w.tempMax != null && `Max-Temp.: ${w.tempMax} °C`,
-            w.cloudPct != null && `Bewölkung: ${w.cloudPct} %`,
-            precipParts.length && `Niederschlag: ${precipParts.join(', ')}`,
+            w.weather && `Conditions: ${w.weather}`,
+            w.sunshineH != null && `Sunshine: ${w.sunshineH} h`,
+            w.tempMax != null && `Max temp.: ${w.tempMax} °C`,
+            w.cloudPct != null && `Cloud cover: ${w.cloudPct} %`,
+            precipParts.length && `Precipitation: ${precipParts.join(', ')}`,
         ].filter(Boolean);
-        return `<div class="weather"><h3>🌤 Wetter (${this._escHtml(dateNote)})</h3>
+        return `<div class="weather"><h3>🌤 Weather (${this._escHtml(dateNote)})</h3>
 <p style="margin:0;">${this._escHtml(parts.join(' · '))}</p>
-<p style="margin:4px 0 0;font-size:9px;color:#888;">Quelle: ${this._escHtml(w.source || 'Open-Meteo')}</p></div>`;
+<p style="margin:4px 0 0;font-size:9px;color:#888;">Source: ${this._escHtml(w.source || 'Open-Meteo')}</p></div>`;
     }
 
     _monthlyComparisonHtml(year, month, totalKwh) {
@@ -4223,7 +4227,7 @@ ${rects}${xLabels}
         const spec = kwp > 0 ? totalKwh / kwp : null;
         if (spec != null) {
             lines.push(
-                `Spez. Monatsertrag: <strong>${spec.toFixed(1)} kWh/kWp</strong> (Anlage ${kwp.toFixed(2)} kWp)`,
+                `Specific monthly yield: <strong>${spec.toFixed(1)} kWh/kWp</strong> (system ${kwp.toFixed(2)} kWp)`,
             );
         }
 
@@ -4248,10 +4252,10 @@ ${this._tdCell(kwp ? `${(p.kwh / kwp).toFixed(1)}` : '–', true)}
                 )
                 .join('');
             lines.push(`${this._reportTableOpen()}<thead><tr>
-${this._thCell('Vorjahr')}${this._thCell('Ertrag', true)}${this._thCell('kWh/kWp', true)}
+${this._thCell('Prior year')}${this._thCell('Yield', true)}${this._thCell('kWh/kWp', true)}
 </tr></thead><tbody>${rows}</tbody>
 <tfoot><tr>
-${this._tdCell(`Ø Vorjahre (${prev.length})`)}
+${this._tdCell(`Avg prior years (${prev.length})`)}
 ${this._tdCell(`${avgPrev.toFixed(1)} kWh`, true)}
 ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(0)} %)`, true)}
 </tr></tfoot></table>`);
@@ -4263,9 +4267,9 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
             const refTotal = refKwhKwp * kwp;
             const delta = spec != null ? spec - refKwhKwp : null;
             lines.push(
-                `Regionaler Referenzwert (PLZ ${this._escHtml(this._monthlyYields.plz || this._cfg.yieldPlz || '')}): ` +
+                `Regional reference (PLZ ${this._escHtml(this._monthlyYields.plz || this._cfg.yieldPlz || '')}): ` +
                     `<strong>${refKwhKwp.toFixed(1)} kWh/kWp</strong> ≈ ${refTotal.toFixed(0)} kWh${
-                        delta != null ? ` · Abweichung: ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} kWh/kWp` : ''
+                        delta != null ? ` · Deviation: ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} kWh/kWp` : ''
                     }`,
             );
         }
@@ -4273,12 +4277,12 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
         if (!lines.length) {
             return '';
         }
-        return `<div class="cmp"><h3>📊 Vergleich &amp; Durchschnitt</h3>${lines.join('')}</div>`;
+        return `<div class="cmp"><h3>📊 Comparison &amp; average</h3>${lines.join('')}</div>`;
     }
 
     async _buildDailyReport(date, opts = {}) {
         const rows = this._getRowsForDate(date);
-        const dateStr = date.toLocaleDateString('de-DE', {
+        const dateStr = date.toLocaleDateString('en-GB', {
             weekday: 'long',
             day: '2-digit',
             month: '2-digit',
@@ -4288,17 +4292,17 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
         const model = this._lastData['device.model'] || 'PIKO';
         const kwp = this._getInstalledKwp();
         const testPrefix = opts.test ? '[TEST] ' : '';
-        const subject = `${testPrefix}${this._getReportSubjectTag()}Tagesbericht ${dateStr}`;
+        const subject = `${testPrefix}${this._getReportSubjectTag()}Daily report ${dateStr}`;
         const weatherData = await this._getWeatherForDate(dateKey);
 
         if (!rows.length) {
             const text =
-                `☀️ Kostal PIKO (${model}) – Tagesbericht\n📅 ${dateStr}\n\n⚠️ Keine Historiendaten vorhanden.\n` +
-                `Bitte „Historiendaten laden“ aktivieren und Sync-Intervall prüfen.`;
+                `☀️ Kostal PIKO (${model}) – Daily report\n📅 ${dateStr}\n\n⚠️ No history data available.\n` +
+                `Please enable “Load history data” and check the sync interval.`;
             const html = this._reportPageHtml(
-                'Tagesbericht',
+                'Daily report',
                 `${model} · ${dateStr}`,
-                '<p class="warn">Keine Historiendaten für diesen Tag. „Historiendaten laden“ aktivieren.</p>',
+                '<p class="warn">No history data for this day. Enable “Load history data”.</p>',
                 opts.test,
             );
             return { subject, text, html };
@@ -4309,14 +4313,14 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
         const stringCount = this._getStringCount();
         const prodWindow =
             stats.firstProd && stats.lastProd
-                ? `${stats.firstProd.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}–` +
-                  `${stats.lastProd.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`
+                ? `${stats.firstProd.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}–` +
+                  `${stats.lastProd.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
                 : '–';
 
-        const acSeries = [{ label: 'AC gesamt', color: '#1565c0', points: sorted.map(r => r.acTotalPower || 0) }];
+        const acSeries = [{ label: 'AC total', color: '#1565c0', points: sorted.map(r => r.acTotalPower || 0) }];
         const dcSeries = [
             {
-                label: 'DC gesamt',
+                label: 'DC total',
                 color: '#2e7d32',
                 points: sorted.map(r => (r.dc1?.power || 0) + (r.dc2?.power || 0) + (r.dc3?.power || 0)),
             },
@@ -4339,27 +4343,27 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
         const xLabels = this._chartXLabels(sorted.length, sorted);
 
         const kpiItems = [
-            { value: `${stats.kwh.toFixed(2)} kWh`, label: 'Tagesertrag' },
-            { value: `${stats.maxW} W`, label: `Spitze (${stats.peakTime})` },
-            { value: `${stats.maxDc} W`, label: 'DC-Spitze' },
-            { value: this._formatDuration(stats.prodMinutes), label: `Erzeugung (${prodWindow})` },
-            { value: `${stats.avgW} W`, label: 'Ø-Leistung' },
+            { value: `${stats.kwh.toFixed(2)} kWh`, label: 'Daily yield' },
+            { value: `${stats.maxW} W`, label: `Peak (${stats.peakTime})` },
+            { value: `${stats.maxDc} W`, label: 'DC peak' },
+            { value: this._formatDuration(stats.prodMinutes), label: `Production (${prodWindow})` },
+            { value: `${stats.avgW} W`, label: 'Avg power' },
         ];
         if (kwp) {
             kpiItems.push({ value: `${(stats.kwh / kwp).toFixed(2)}`, label: 'kWh/kWp' });
         }
 
         let body = this._kpiHtml(kpiItems);
-        body += `<div class="sec"><h2>AC-Leistung (15-min)</h2><div class="chart">${this._svgLineChart(680, 140, acSeries, { xLabels, unit: 'W' })}</div></div>`;
-        body += `<div class="sec"><h2>DC-Leistung Strings</h2><div class="chart">${this._svgLineChart(680, 150, dcSeries, { xLabels, unit: 'W' })}</div></div>`;
-        body += `<div class="sec"><h2>AC-Phasen</h2><div class="chart">${this._svgLineChart(680, 130, phaseSeries, { xLabels, unit: 'W' })}</div></div>`;
+        body += `<div class="sec"><h2>AC power (15-min)</h2><div class="chart">${this._svgLineChart(680, 140, acSeries, { xLabels, unit: 'W' })}</div></div>`;
+        body += `<div class="sec"><h2>DC string power</h2><div class="chart">${this._svgLineChart(680, 150, dcSeries, { xLabels, unit: 'W' })}</div></div>`;
+        body += `<div class="sec"><h2>AC phases</h2><div class="chart">${this._svgLineChart(680, 130, phaseSeries, { xLabels, unit: 'W' })}</div></div>`;
         if (stats.errorCodes.length) {
             body += this._formatErrorCodesHtml(stats.errorCodes);
         }
         body += this._weatherReportHtml(dateKey, weatherData);
         const html = this._reportPageHtml(
-            'Tagesbericht',
-            `${model} · ${dateStr} · ${stats.dataPoints} Messpunkte`,
+            'Daily report',
+            `${model} · ${dateStr} · ${stats.dataPoints} data points`,
             body,
             opts.test,
         );
@@ -4371,25 +4375,25 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
         }
         const spark = this._sparkline(hourly.filter((_, i) => i >= 5 && i <= 21));
         const lines = [
-            `☀️ Kostal PIKO (${model}) – Tagesbericht`,
+            `☀️ Kostal PIKO (${model}) – Daily report`,
             `📅 ${dateStr}`,
             ``,
-            `⚡ Tagesertrag:       ${stats.kwh.toFixed(2)} kWh`,
+            `⚡ Daily yield:       ${stats.kwh.toFixed(2)} kWh`,
             this._formatKwpLine(stats.kwh, kwp).trimEnd(),
-            `📈 Spitzenleistung:   ${stats.maxW} W (um ${stats.peakTime})`,
-            `🔆 DC-Spitze:         ${stats.maxDc} W`,
-            `⏱️ Erzeugungszeit:    ${this._formatDuration(stats.prodMinutes)} (${prodWindow})`,
-            `📊 Ø-Leistung (Tag):  ${stats.avgW} W`,
-            `📡 Messpunkte:        ${stats.dataPoints} (15-min)`,
+            `📈 Peak power:   ${stats.maxW} W (at ${stats.peakTime})`,
+            `🔆 DC peak:         ${stats.maxDc} W`,
+            `⏱️ Production time:    ${this._formatDuration(stats.prodMinutes)} (${prodWindow})`,
+            `📊 Avg power (day):  ${stats.avgW} W`,
+            `📡 Data points:        ${stats.dataPoints} (15-min)`,
         ].filter(Boolean);
         if (stats.errorCodes.length) {
             lines.push(this._formatErrorCodesText(stats.errorCodes));
         }
         const weatherLine = this._weatherSummaryText(weatherData);
         if (weatherLine) {
-            lines.push(`🌤 Wetter: ${weatherLine}`);
+            lines.push(`🌤 Weather: ${weatherLine}`);
         }
-        lines.push('', `Leistungskurve AC (5–21 Uhr):`, spark);
+        lines.push('', `AC power curve (5am–9pm):`, spark);
         return { subject, text: lines.join('\n'), html };
     }
 
@@ -4398,10 +4402,10 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
         const model = this._lastData['device.model'] || 'PIKO';
         const kwp = this._getInstalledKwp();
         const rangeStr =
-            `${start.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} – ` +
-            `${days[6].toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+            `${start.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })} – ` +
+            `${days[6].toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
         const testPrefix = opts.test ? '[TEST] ' : '';
-        const subject = `${testPrefix}${this._getReportSubjectTag()}Wochenbericht KW ${weekNum}`;
+        const subject = `${testPrefix}${this._getReportSubjectTag()}Weekly report CW ${weekNum}`;
 
         const dayStats = days.map(date => {
             const rows = this._getRowsForDate(date);
@@ -4433,9 +4437,9 @@ ${this._tdCell(`${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kWh (${diffPct >= 0 ? 
                     worstDay = { date: d.date, kwh };
                 }
             }
-            const label = d.date.toLocaleDateString('de-DE', { weekday: 'short' });
+            const label = d.date.toLocaleDateString('en-GB', { weekday: 'short' });
             bars.push({ label, value: kwh, color: kwh > 0 ? '#42a5f5' : '#bdbdbd' });
-            const dayLabel = d.date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+            const dayLabel = d.date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit' });
             tableRows.push(`<tr>
 ${this._tdCell(this._escHtml(dayLabel))}
 ${this._tdCell(kwh.toFixed(1), true)}
@@ -4447,37 +4451,37 @@ ${this._tdCell(d.rows.length ? this._escHtml(this._barForKwh(kwh)) : '–')}
 
         const avgKwh = daysWithData ? totalKwh / daysWithData : 0;
         const kpiItems = [
-            { value: `${totalKwh.toFixed(1)} kWh`, label: 'Wochensumme' },
-            { value: `${avgKwh.toFixed(1)} kWh`, label: `Ø/Tag (${daysWithData} Tage)` },
-            { value: peakW ? `${peakW} W` : '–', label: 'Wochenspitze' },
+            { value: `${totalKwh.toFixed(1)} kWh`, label: 'Week total' },
+            { value: `${avgKwh.toFixed(1)} kWh`, label: `Avg/day (${daysWithData} days)` },
+            { value: peakW ? `${peakW} W` : '–', label: 'Week peak' },
         ];
         if (kwp) {
             kpiItems.push({ value: `${(totalKwh / kwp).toFixed(1)}`, label: 'kWh/kWp' });
         }
 
         let body = this._kpiHtml(kpiItems);
-        body += `<div class="sec"><h2>Tageserträge KW ${weekNum}</h2><div class="chart">${this._svgBarChart(680, 160, bars)}</div></div>`;
+        body += `<div class="sec"><h2>Daily yields CW ${weekNum}</h2><div class="chart">${this._svgBarChart(680, 160, bars)}</div></div>`;
         body += `${this._reportTableOpen()}<thead><tr>
-${this._thCell('Tag')}${this._thCell('kWh', true)}${this._thCell('Spitze', true)}${this._thCell('Erzeugung', true)}${this._thCell('Verlauf')}
+${this._thCell('Day')}${this._thCell('kWh', true)}${this._thCell('Peak', true)}${this._thCell('Production', true)}${this._thCell('Trend')}
 </tr></thead><tbody>${tableRows.join('')}</tbody></table>`;
         if (bestDay) {
-            body += `<p>🏆 Bester Tag: <strong>${bestDay.kwh.toFixed(1)} kWh</strong> (${bestDay.date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })})`;
+            body += `<p>🏆 Best day: <strong>${bestDay.kwh.toFixed(1)} kWh</strong> (${bestDay.date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit' })})`;
             if (worstDay && worstDay.kwh < bestDay.kwh) {
-                body += ` · 📉 Schwächster: <strong>${worstDay.kwh.toFixed(1)} kWh</strong> (${worstDay.date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })})`;
+                body += ` · 📉 Weakest: <strong>${worstDay.kwh.toFixed(1)} kWh</strong> (${worstDay.date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit' })})`;
             }
             body += '</p>';
         }
-        const html = this._reportPageHtml('Wochenbericht', `${model} · KW ${weekNum} (${rangeStr})`, body, opts.test);
+        const html = this._reportPageHtml('Weekly report', `${model} · CW ${weekNum} (${rangeStr})`, body, opts.test);
 
-        const lines = [`📅 Kostal PIKO (${model}) – Wochenbericht`, `KW ${weekNum} (${rangeStr})`, ``];
+        const lines = [`📅 Kostal PIKO (${model}) – Weekly report`, `CW ${weekNum} (${rangeStr})`, ``];
         dayStats.forEach(d => {
             const kwh = d.stats ? d.stats.kwh : 0;
-            const label = d.date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+            const label = d.date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit' });
             lines.push(`${label}  ${d.rows.length ? this._barForKwh(kwh) : '–'}  ${kwh.toFixed(1)} kWh`);
         });
-        lines.push('', `📊 Wochensumme: ${totalKwh.toFixed(1)} kWh`, `📊 Ø pro Tag: ${avgKwh.toFixed(1)} kWh`);
+        lines.push('', `📊 Week total: ${totalKwh.toFixed(1)} kWh`, `📊 Avg per day: ${avgKwh.toFixed(1)} kWh`);
         if (kwp) {
-            lines.push(`📐 Spez. Ertrag: ${(totalKwh / kwp).toFixed(1)} kWh/kWp`);
+            lines.push(`📐 Specific yield: ${(totalKwh / kwp).toFixed(1)} kWh/kWp`);
         }
         return { subject, text: lines.join('\n'), html };
     }
@@ -4487,13 +4491,13 @@ ${this._thCell('Tag')}${this._thCell('kWh', true)}${this._thCell('Spitze', true)
         today.setHours(0, 0, 0, 0);
         const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
         const daysInMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-        const monthName = lastMonth.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+        const monthName = lastMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
         const year = lastMonth.getFullYear();
         const month = lastMonth.getMonth() + 1;
         const model = this._lastData['device.model'] || 'PIKO';
         const kwp = this._getInstalledKwp();
         const testPrefix = opts.test ? '[TEST] ' : '';
-        const subject = `${testPrefix}${this._getReportSubjectTag()}Monatsbericht ${monthName}`;
+        const subject = `${testPrefix}${this._getReportSubjectTag()}Monthly report ${monthName}`;
 
         let totalKwh = 0;
         let daysWithYield = 0;
@@ -4527,7 +4531,7 @@ ${this._thCell('Tag')}${this._thCell('kWh', true)}${this._thCell('Spitze', true)
                 }
             }
             const spec = kwp > 0 && kwh > 0 ? (kwh / kwp).toFixed(2) : '–';
-            const label = date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+            const label = date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit' });
             const rowStyle = kwh <= 0 && !rows.length ? ' style="color:#999;"' : '';
             tableRows.push(`<tr${rowStyle}>
 ${this._tdCell(this._escHtml(label))}
@@ -4540,54 +4544,58 @@ ${this._tdCell(stats ? String(stats.dataPoints) : '–', true)}
 
         const avgKwh = daysWithYield ? totalKwh / daysWithYield : 0;
         const kpiItems = [
-            { value: `${totalKwh.toFixed(1)} kWh`, label: 'Monatssumme' },
-            { value: `${avgKwh.toFixed(1)} kWh`, label: `Ø/Ertragstag (${daysWithYield})` },
-            { value: peakW ? `${peakW} W` : '–', label: 'Monatsspitze' },
+            { value: `${totalKwh.toFixed(1)} kWh`, label: 'Month total' },
+            { value: `${avgKwh.toFixed(1)} kWh`, label: `Avg/production day (${daysWithYield})` },
+            { value: peakW ? `${peakW} W` : '–', label: 'Month peak' },
         ];
         if (kwp) {
-            kpiItems.push({ value: `${(totalKwh / kwp).toFixed(1)}`, label: 'kWh/kWp Monat' });
+            kpiItems.push({ value: `${(totalKwh / kwp).toFixed(1)}`, label: 'kWh/kWp month' });
         }
 
         let body = this._kpiHtml(kpiItems);
-        body += `<div class="sec"><h2>Tagesübersicht ${this._escHtml(monthName)}</h2>
+        body += `<div class="sec"><h2>Daily overview ${this._escHtml(monthName)}</h2>
 ${this._reportTableOpen()}<thead><tr>
-${this._thCell('Datum')}${this._thCell('kWh', true)}${this._thCell('Spitze W', true)}${this._thCell('kWh/kWp', true)}${this._thCell('Punkte', true)}
+${this._thCell('Date')}${this._thCell('kWh', true)}${this._thCell('Peak W', true)}${this._thCell('kWh/kWp', true)}${this._thCell('Points', true)}
 </tr></thead>
 <tbody>${tableRows.join('')}</tbody>
 <tfoot><tr>
-${this._tdCell('Summe / Ø')}
+${this._tdCell('Sum / avg')}
 ${this._tdCell(`${totalKwh.toFixed(1)} kWh`, true)}
 ${this._tdCell(peakW ? String(peakW) : '–', true)}
 ${this._tdCell(kwp ? (totalKwh / kwp).toFixed(1) : '–', true)}
-${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
+${this._tdCell(`${daysWithData}/${daysInMonth} days`)}
 </tr></tfoot></table></div>`;
         if (bestDay) {
-            body += `<p>🏆 Bester Tag: <strong>${bestDay.kwh.toFixed(1)} kWh</strong> (${bestDay.date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })})`;
+            body += `<p>🏆 Best day: <strong>${bestDay.kwh.toFixed(1)} kWh</strong> (${bestDay.date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })})`;
             if (worstDay && daysWithYield > 1) {
-                body += ` · Schwächster: <strong>${worstDay.kwh.toFixed(1)} kWh</strong> (${worstDay.date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })})`;
+                body += ` · Weakest: <strong>${worstDay.kwh.toFixed(1)} kWh</strong> (${worstDay.date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })})`;
             }
             body += '</p>';
         }
         if (daysWithData < daysInMonth) {
-            body += `<p class="warn">⚠️ ${daysInMonth - daysWithData} Tage ohne Messdaten</p>`;
+            body += `<p class="warn">⚠️ ${daysInMonth - daysWithData} days without measurements</p>`;
         }
         body += this._monthlyComparisonHtml(year, month, totalKwh);
-        const html = this._reportPageHtml('Monatsbericht', `${model} · ${monthName}`, body, opts.test);
+        const html = this._reportPageHtml('Monthly report', `${model} · ${monthName}`, body, opts.test);
 
-        const lines = [`📅 Kostal PIKO (${model}) – Monatsbericht ${monthName}`, ``];
+        const lines = [`📅 Kostal PIKO (${model}) – Monthly report ${monthName}`, ``];
         for (let d = 1; d <= daysInMonth; d++) {
             const date = new Date(lastMonth.getFullYear(), lastMonth.getMonth(), d);
             const rows = this._getRowsForDate(date);
             const stats = rows.length ? this._calcDayStats(rows) : null;
             const kwh = stats ? stats.kwh : 0;
             if (kwh > 0 || rows.length > 0) {
-                const label = date.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit' });
+                const label = date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit' });
                 lines.push(`${label}  ${this._barForKwh(kwh)}  ${kwh.toFixed(1)} kWh`);
             }
         }
-        lines.push('', `📊 Monatssumme: ${totalKwh.toFixed(1)} kWh`, `📊 Ø pro Ertragstag: ${avgKwh.toFixed(1)} kWh`);
+        lines.push(
+            '',
+            `📊 Month total: ${totalKwh.toFixed(1)} kWh`,
+            `📊 Avg per production day: ${avgKwh.toFixed(1)} kWh`,
+        );
         if (kwp) {
-            lines.push(`📐 Spez. Ertrag: ${(totalKwh / kwp).toFixed(1)} kWh/kWp`);
+            lines.push(`📐 Specific yield: ${(totalKwh / kwp).toFixed(1)} kWh/kWp`);
         }
         return { subject, text: lines.join('\n'), html };
     }
@@ -4644,7 +4652,7 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
         return {
             kwh,
             maxW: peakRow.acTotalPower,
-            peakTime: new Date(peakRow.ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+            peakTime: new Date(peakRow.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
             prodMinutes: producing.length * 15,
             firstProd,
             lastProd,
@@ -4667,12 +4675,12 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
             const inst = this._cfg.notifyInstance;
             const recipients = opts.recipients || this._parseRecipients(this._cfg.notifyRecipient);
             if (!inst) {
-                return resolve({ error: 'Keine E-Mail-Instanz konfiguriert' });
+                return resolve({ error: 'No email instance configured' });
             }
             if (!recipients.length) {
-                return resolve({ error: 'Kein Empfänger konfiguriert' });
+                return resolve({ error: 'No recipient configured' });
             }
-            const mailSubject = subject || 'Kostal PIKO Bericht';
+            const mailSubject = subject || 'Kostal PIKO report';
             const payload = {
                 to: recipients.join(', '),
                 subject: mailSubject,
@@ -4692,7 +4700,7 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
             };
             const timer = this.setTimeout(() => {
                 this._log('WARN', `Notification: timeout (30s) via ${inst}`);
-                finish({ error: 'Timeout beim E-Mail-Versand (email-Adapter antwortet nicht)' });
+                finish({ error: 'Timeout sending email (email adapter not responding)' });
             }, 30000);
             this.sendTo(inst, 'send', payload, result => {
                 if (result && result.error) {
@@ -4746,7 +4754,7 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
         }
         const today = new Date();
         const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-        const monthName = lastMonth.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+        const monthName = lastMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
         this._log('INFO', `Monthly report sent (${monthName})`);
     }
 
@@ -4757,33 +4765,33 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
         const stats = rows.length ? this._calcDayStats(rows) : null;
         const kwh = stats ? stats.kwh : 0;
         const thr = this._cfg.notifyThresholdKwh;
-        const dateStr = yesterday.toLocaleDateString('de-DE', {
+        const dateStr = yesterday.toLocaleDateString('en-GB', {
             weekday: 'long',
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
         });
         const model = this._lastData['device.model'] || 'PIKO';
-        const subject = `Kostal PIKO – Alarm ${dateStr}`;
+        const subject = `Kostal PIKO – Alert ${dateStr}`;
 
         const alerts = [];
         if (!rows.length) {
-            alerts.push('⚠️ Keine Historiendaten empfangen');
+            alerts.push('⚠️ No history data received');
         } else if (thr > 0 && kwh < thr) {
-            alerts.push(`⚠️ Ertrag ${kwh.toFixed(2)} kWh unter Schwellwert ${thr} kWh`);
+            alerts.push(`⚠️ Yield ${kwh.toFixed(2)} kWh below threshold ${thr} kWh`);
         }
         if (stats?.errorCodes?.length) {
-            alerts.push(`⚠️ Fehlercodes im Tagesverlauf: ${stats.errorCodes.join(', ')}`);
+            alerts.push(`⚠️ Error codes during the day: ${stats.errorCodes.join(', ')}`);
         }
 
         if (alerts.length) {
-            const lines = [`🔔 Kostal PIKO (${model}) – Alarm`, `📅 ${dateStr}`, ``, ...alerts];
+            const lines = [`🔔 Kostal PIKO (${model}) – Alert`, `📅 ${dateStr}`, ``, ...alerts];
             if (stats) {
                 lines.push(
                     ``,
-                    `Tagesertrag: ${kwh.toFixed(2)} kWh`,
-                    `Spitzenleistung: ${stats.maxW} W`,
-                    `Messpunkte: ${stats.dataPoints}`,
+                    `Daily yield: ${kwh.toFixed(2)} kWh`,
+                    `Peak power: ${stats.maxW} W`,
+                    `Data points: ${stats.dataPoints}`,
                 );
             }
             await this._sendNotify(lines.join('\n'), subject);
@@ -5394,41 +5402,44 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
     async _ensureHistoryStates() {
         // Meta-States (History-Status)
         const meta = [
-            { id: 'history.lastImport', type: 'string', role: 'date', name: 'Letzter History-Import', def: '' },
+            { id: 'history.lastImport', type: 'string', role: 'date', name: 'Last history import', def: '' },
             {
                 id: 'history.lastImportedTs',
                 type: 'number',
                 role: 'value',
-                name: 'Letzter importierter Timestamp ms',
+                name: 'Last imported timestamp ms',
                 def: 0,
             },
-            { id: 'history.recordCount', type: 'number', role: 'value', name: 'History-Datenpunkte gesamt', def: 0 },
-            { id: 'history.newRecords', type: 'number', role: 'value', name: 'Neue Punkte (letzter Import)', def: 0 },
+            { id: 'history.recordCount', type: 'number', role: 'value', name: 'Total history records', def: 0 },
+            { id: 'history.newRecords', type: 'number', role: 'value', name: 'New records (last import)', def: 0 },
             {
                 id: 'history.oldestRecord',
                 type: 'string',
                 role: 'date',
-                name: '\u00c4ltester History-Eintrag',
+                name: 'Oldest history record',
                 def: '',
             },
-            { id: 'history.newestRecord', type: 'string', role: 'date', name: 'Neuester History-Eintrag', def: '' },
-            { id: 'history.influxSent', type: 'number', role: 'value', name: 'An InfluxDB gesendete Punkte', def: 0 },
-            { id: 'history.pikoEpoch', type: 'string', role: 'date', name: 'PIKO Inbetriebnahme-Datum', def: '' },
+            { id: 'history.newestRecord', type: 'string', role: 'date', name: 'Newest history record', def: '' },
+            { id: 'history.influxSent', type: 'number', role: 'value', name: 'Points sent to InfluxDB', def: 0 },
+            { id: 'history.pikoEpoch', type: 'string', role: 'date', name: 'PIKO commissioning date', def: '' },
         ];
+        const historyDesc = 'History state: contains historical timestamps for InfluxDB';
         for (const d of meta) {
             await this._ensureChannelPath(d.id);
-            await this.setObjectNotExistsAsync(d.id, {
+            const obj = {
                 type: 'state',
                 common: { name: d.name, type: d.type, role: d.role, read: true, write: false, def: d.def },
                 native: {},
-            });
+            };
+            await this.setObjectNotExistsAsync(d.id, obj);
+            await this.extendObjectAsync(d.id, { common: { name: d.name } });
             this._nodes[d.id] = { name: d.name, type: d.type, role: d.role };
         }
 
-        // Messwert-States für InfluxDB
+        // History measurement states for InfluxDB
         for (const def of HISTORY_STATES) {
             await this._ensureChannelPath(def.id);
-            await this.setObjectNotExistsAsync(def.id, {
+            const obj = {
                 type: 'state',
                 common: {
                     name: def.name,
@@ -5437,11 +5448,12 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
                     read: true,
                     write: false,
                     unit: def.unit,
-                    // Hinweis für InfluxDB-Adapter-Config (erscheint in ioBroker Admin)
-                    desc: 'History-State: enthält historische ts-Werte f\u00fcr InfluxDB',
+                    desc: historyDesc,
                 },
                 native: {},
-            });
+            };
+            await this.setObjectNotExistsAsync(def.id, obj);
+            await this.extendObjectAsync(def.id, { common: { name: def.name, desc: historyDesc } });
             this._nodes[def.id] = { name: def.name, type: 'number', unit: def.unit };
         }
     }
@@ -5620,7 +5632,7 @@ ${this._tdCell(`${daysWithData}/${daysInMonth} Tage`)}
 
 // ─── Web-UI ───────────────────────────────────────────────────────────────────
 const WEB_UI_HTML = `<!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -5736,14 +5748,14 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <div><div class="lt">Kostal PIKO</div><div class="ls">ioBroker Adapter v__VERSION__</div></div>
   <div class="vb" id="hVer">v__VERSION__</div>
   <div style="margin-left:10px;display:flex;align-items:center;font-size:13px">
-    <span class="sd" id="sdot"></span><span id="stxt">Lade...</span>
+    <span class="sd" id="sdot"></span><span id="stxt">Loading...</span>
   </div>
 </header>
 
 <nav id="tabs">
-  <button class="act" onclick="showTab('daten')">&#9889; Daten</button>
-  <button onclick="showTab('history')">&#128200; Historie</button>
-  <button onclick="showTab('yields')">&#128202; Ertrag</button>
+  <button class="act" onclick="showTab('daten')">&#9889; Data</button>
+  <button onclick="showTab('history')">&#128200; History</button>
+  <button onclick="showTab('yields')">&#128202; Yield</button>
   <button onclick="showTab('nodes')">&#127760; Nodes</button>
   <button onclick="showTab('logs')">&#128196; Logs</button>
   <button onclick="showTab('system')">&#9881; System</button>
@@ -5758,48 +5770,48 @@ tr:hover td{background:rgba(255,255,255,.02)}
     <button class="btn" onclick="loadData()" style="padding:3px 9px;font-size:12px">&#8635;</button>
   </div>
   <div class="card" style="display:flex;align-items:center;gap:16px;padding:13px 16px">
-    <div><div class="muted" style="margin-bottom:4px">Betriebsstatus</div><span class="sb" id="sBadge">--</span></div>
-    <div style="margin-left:auto;text-align:right"><div class="muted">Modell</div><div style="font-weight:600" id="d-model">--</div></div>
+    <div><div class="muted" style="margin-bottom:4px">Operating status</div><span class="sb" id="sBadge">--</span></div>
+    <div style="margin-left:auto;text-align:right"><div class="muted">Model</div><div style="font-weight:600" id="d-model">--</div></div>
   </div>
   <div class="card">
-    <div class="ct"><span class="dot"></span>AC-Leistung &amp; Energie</div>
+    <div class="ct"><span class="dot"></span>AC power &amp; energy</div>
     <div class="grid g3">
-      <div class="vc a"><div class="vl">AC-Leistung</div><div class="vv" id="d-acp">--</div><div class="vu">W</div></div>
-      <div class="vc g"><div class="vl">Gesamtenergie</div><div class="vv" id="d-etot">--</div><div class="vu">kWh</div></div>
-      <div class="vc b"><div class="vl">Tagesenergie</div><div class="vv" id="d-eday">--</div><div class="vu">kWh</div></div>
-      <div class="vc"><div class="vl">DC-Leistung</div><div class="vv" id="d-dcp">--</div><div class="vu">W</div></div>
-      <div class="vc"><div class="vl">Wirkungsgrad</div><div class="vv" id="d-eff">--</div><div class="vu" id="d-eff-hint">DC &rarr; AC</div></div>
+      <div class="vc a"><div class="vl">AC power</div><div class="vv" id="d-acp">--</div><div class="vu">W</div></div>
+      <div class="vc g"><div class="vl">Total energy</div><div class="vv" id="d-etot">--</div><div class="vu">kWh</div></div>
+      <div class="vc b"><div class="vl">Daily energy</div><div class="vv" id="d-eday">--</div><div class="vu">kWh</div></div>
+      <div class="vc"><div class="vl">DC power</div><div class="vv" id="d-dcp">--</div><div class="vu">W</div></div>
+      <div class="vc"><div class="vl">Efficiency</div><div class="vv" id="d-eff">--</div><div class="vu" id="d-eff-hint">DC &rarr; AC</div></div>
     </div>
   </div>
   <div class="card">
     <div class="ct"><span class="dot"></span>PV-Generator</div>
     <div class="grid g4">
-      <div class="vc"><div class="vl">String 1 &ndash; Spannung</div><div class="vv" id="d-s1v">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">String 1 &ndash; Strom</div><div class="vv" id="d-s1a">--</div><div class="vu">A</div></div>
-      <div class="vc"><div class="vl">String 2 &ndash; Spannung</div><div class="vv" id="d-s2v">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">String 2 &ndash; Strom</div><div class="vv" id="d-s2a">--</div><div class="vu">A</div></div>
-      <div class="vc" id="card-s3v" style="display:none"><div class="vl">String 3 &ndash; Spannung</div><div class="vv" id="d-s3v">--</div><div class="vu">V</div></div>
-      <div class="vc" id="card-s3a" style="display:none"><div class="vl">String 3 &ndash; Strom</div><div class="vv" id="d-s3a">--</div><div class="vu">A</div></div>
+      <div class="vc"><div class="vl">String 1 &ndash; voltage</div><div class="vv" id="d-s1v">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">String 1 &ndash; current</div><div class="vv" id="d-s1a">--</div><div class="vu">A</div></div>
+      <div class="vc"><div class="vl">String 2 &ndash; voltage</div><div class="vv" id="d-s2v">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">String 2 &ndash; current</div><div class="vv" id="d-s2a">--</div><div class="vu">A</div></div>
+      <div class="vc" id="card-s3v" style="display:none"><div class="vl">String 3 &ndash; voltage</div><div class="vv" id="d-s3v">--</div><div class="vu">V</div></div>
+      <div class="vc" id="card-s3a" style="display:none"><div class="vl">String 3 &ndash; current</div><div class="vv" id="d-s3a">--</div><div class="vu">A</div></div>
     </div>
   </div>
   <!-- String-Analyse (nur sichtbar wenn Modul-Konfig gesetzt) -->
   <div class="card" id="inv-specs-card" style="display:none">
-    <div class="ct"><span class="dot"></span>Wechselrichter-Grenzwerte (Kostal-Datenblatt)</div>
+    <div class="ct"><span class="dot"></span>Inverter limits (Kostal datasheet)</div>
     <div id="inv-specs-body"></div>
   </div>
   <div class="card" id="sa-card" style="display:none">
-    <div class="ct"><span class="dot"></span>String-Analyse (Soll vs. Ist)</div>
+    <div class="ct"><span class="dot"></span>String analysis (target vs. actual)</div>
     <div class="grid g3">
       <div class="vc" id="sa-1" style="display:none"></div>
       <div class="vc" id="sa-2" style="display:none"></div>
       <div class="vc" id="sa-3" style="display:none"></div>
     </div>
     <div style="font-size:10px;color:var(--mut);margin-top:8px">
-      Soll-MPP = Vmpp &times; Modulanzahl. Voc (Leerlauf) ist deutlich h&ouml;her und nur als Referenz.
+      Target MPP = Vmpp &times; module count. Voc (open circuit) is much higher and for reference only.
     </div>
   </div>
   <div class="card" id="temp-card" style="display:none">
-    <div class="ct"><span class="dot"></span>Modultemperatur (Vmpp-basiert)</div>
+    <div class="ct"><span class="dot"></span>Module temperature (Vmpp-based)</div>
     <div class="grid g3">
       <div class="vc" id="temp-1" style="display:none"></div>
       <div class="vc" id="temp-2" style="display:none"></div>
@@ -5807,44 +5819,44 @@ tr:hover td{background:rgba(255,255,255,.02)}
     </div>
     <div class="vc" id="temp-system" style="display:none;margin-top:8px"></div>
     <div style="font-size:10px;color:var(--mut);margin-top:8px">
-      &Auml;quivalente Betriebstemperatur aus Stringspannung &mdash; keine physikalische Messung. Relativvergleich zwischen Strings ist am zuverl&auml;ssigsten.
+      Equivalent operating temperature from string voltage &mdash; not a physical measurement. Relative comparison between strings is most reliable.
     </div>
   </div>
 
   <div class="card">
-    <div class="ct"><span class="dot"></span>Ausgangsleistung L1 / L2 / L3</div>
+    <div class="ct"><span class="dot"></span>Output power L1 / L2 / L3</div>
     <div class="grid g3">
-      <div class="vc"><div class="vl">L1 Spannung</div><div class="vv" id="d-l1v">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">L1 Leistung</div><div class="vv" id="d-l1p">--</div><div class="vu">W</div></div>
-      <div class="vc"><div class="vl">L2 Spannung</div><div class="vv" id="d-l2v">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">L2 Leistung</div><div class="vv" id="d-l2p">--</div><div class="vu">W</div></div>
-      <div class="vc"><div class="vl">L3 Spannung</div><div class="vv" id="d-l3v">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">L3 Leistung</div><div class="vv" id="d-l3p">--</div><div class="vu">W</div></div>
+      <div class="vc"><div class="vl">L1 voltage</div><div class="vv" id="d-l1v">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">L1 power</div><div class="vv" id="d-l1p">--</div><div class="vu">W</div></div>
+      <div class="vc"><div class="vl">L2 voltage</div><div class="vv" id="d-l2v">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">L2 power</div><div class="vv" id="d-l2p">--</div><div class="vu">W</div></div>
+      <div class="vc"><div class="vl">L3 voltage</div><div class="vv" id="d-l3v">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">L3 power</div><div class="vv" id="d-l3p">--</div><div class="vu">W</div></div>
     </div>
   </div>
   <div class="card">
-    <div class="ct"><span class="dot"></span>Info &amp; Analoge Eing&auml;nge</div>
+    <div class="ct"><span class="dot"></span>Info &amp; analog inputs</div>
     <div class="grid g4">
-      <div class="vc"><div class="vl">Analoger Eingang 1</div><div class="vv" id="d-a1">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">Analoger Eingang 2</div><div class="vv" id="d-a2">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">Analoger Eingang 3</div><div class="vv" id="d-a3">--</div><div class="vu">V</div></div>
-      <div class="vc"><div class="vl">Analoger Eingang 4</div><div class="vv" id="d-a4">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">Analog input 1</div><div class="vv" id="d-a1">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">Analog input 2</div><div class="vv" id="d-a2">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">Analog input 3</div><div class="vv" id="d-a3">--</div><div class="vu">V</div></div>
+      <div class="vc"><div class="vl">Analog input 4</div><div class="vv" id="d-a4">--</div><div class="vu">V</div></div>
     </div>
     <div class="ir">
-      <div class="ii"><div class="il">Modemstatus</div><div class="iv" id="d-modem">--</div></div>
+      <div class="ii"><div class="il">Modem status</div><div class="iv" id="d-modem">--</div></div>
       <div class="ii"><div class="il">Portal</div><div class="iv" id="d-portal">--</div></div>
       <div class="ii"><div class="il">S0-Pulse</div><div class="iv" id="d-s0">--</div></div>
     </div>
   </div>
   <div class="card" id="weather-card" style="display:none">
-    <div class="ct"><span class="dot"></span>Wetter &amp; Sonne heute <span class="muted" id="w-loc" style="font-weight:400;text-transform:none"></span></div>
+    <div class="ct"><span class="dot"></span>Weather &amp; sun today <span class="muted" id="w-loc" style="font-weight:400;text-transform:none"></span></div>
     <div class="grid g4" id="w-grid">
-      <div class="vc g"><div class="vl">Erwartete Sonnenstunden</div><div class="vv" id="w-sun">--</div><div class="vu">h (heute)</div></div>
-      <div class="vc"><div class="vl">Wetter</div><div class="vv" id="w-desc" style="font-size:15px">--</div><div class="vu" id="w-temp">--</div></div>
-      <div class="vc"><div class="vl">Bew&ouml;lkung (7&ndash;19 Uhr)</div><div class="vv" id="w-cloud">--</div><div class="vu">% im Mittel</div></div>
-      <div class="vc"><div class="vl">Niederschlag</div><div class="vv" id="w-rain">--</div><div class="vu">mm (heute)</div></div>
+      <div class="vc g"><div class="vl">Expected sunshine</div><div class="vv" id="w-sun">--</div><div class="vu">h (today)</div></div>
+      <div class="vc"><div class="vl">Weather</div><div class="vv" id="w-desc" style="font-size:15px">--</div><div class="vu" id="w-temp">--</div></div>
+      <div class="vc"><div class="vl">Cloud cover (7am&ndash;7pm)</div><div class="vv" id="w-cloud">--</div><div class="vu">% avg</div></div>
+      <div class="vc"><div class="vl">Precipitation</div><div class="vv" id="w-rain">--</div><div class="vu">mm (today)</div></div>
     </div>
-    <div class="muted" style="font-size:10px;margin-top:8px" id="w-src">Quelle: Open-Meteo · PLZ in Admin-Einstellungen</div>
+    <div class="muted" style="font-size:10px;margin-top:8px" id="w-src">Source: Open-Meteo · postal code in admin settings</div>
   </div>
 </div>
 
@@ -5852,54 +5864,54 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <div class="tc" id="tab-history">
   <div class="card" style="padding:13px 16px">
     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px">
-      <div><div class="muted" style="font-size:10px">Datenpunkte</div><div style="font-weight:700;font-size:20px" id="h-cnt">--</div></div>
-      <div><div class="muted" style="font-size:10px">Zeitraum</div><div style="font-size:13px;font-weight:600" id="h-rng">--</div></div>
-      <div><div class="muted" style="font-size:10px">PIKO in Betrieb seit</div><div style="font-size:13px;font-weight:600" id="h-ep">--</div></div>
-      <div><div class="muted" style="font-size:10px">Letzter Import</div><div style="font-size:13px;font-weight:600" id="h-li">--</div></div>
+      <div><div class="muted" style="font-size:10px">Data points</div><div style="font-weight:700;font-size:20px" id="h-cnt">--</div></div>
+      <div><div class="muted" style="font-size:10px">Period</div><div style="font-size:13px;font-weight:600" id="h-rng">--</div></div>
+      <div><div class="muted" style="font-size:10px">PIKO commissioned since</div><div style="font-size:13px;font-weight:600" id="h-ep">--</div></div>
+      <div><div class="muted" style="font-size:10px">Last import</div><div style="font-size:13px;font-weight:600" id="h-li">--</div></div>
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="btn" onclick="loadHistory(true)" title="Anzeige aus Server-Speicher neu laden (kein PIKO-Abruf)">&#8635; Anzeige aktualisieren</button>
-        <button class="btn" onclick="triggerSync()" title="LogDaten.dat vom Wechselrichter holen und neue Punkte importieren">&#8595; Vom PIKO laden</button>
-        <button class="btn a" onclick="confirmSyncAll()" title="Gesamte Historie an InfluxDB senden (Cursor zur&uuml;cksetzen)">&#9733; Sync-All</button>
+        <button class="btn" onclick="loadHistory(true)" title="Reload view from server cache (no PIKO fetch)">&#8635; Refresh view</button>
+        <button class="btn" onclick="triggerSync()" title="Fetch LogDaten.dat from inverter and import new points">&#8595; Load from PIKO</button>
+        <button class="btn a" onclick="confirmSyncAll()" title="Send full history to InfluxDB (reset cursor)">&#9733; Sync-All</button>
       </div>
     </div>
     <div id="histSyncMsg" style="margin-top:8px;font-size:11px;color:var(--mut)"></div>
     <div style="margin-top:6px;font-size:10px;color:var(--mut);line-height:1.5">
-      <strong>Anzeige aktualisieren</strong> = nur Darstellung neu laden &middot;
-      <strong>Vom PIKO laden</strong> = LogDaten.dat vom Wechselrichter abrufen &middot;
-      <strong>Sync-All</strong> = alle Punkte an InfluxDB (nur wenn aktiviert)
+      <strong>Refresh view</strong> = reload display only &middot;
+      <strong>Load from PIKO</strong> = fetch LogDaten.dat from inverter &middot;
+      <strong>Sync-All</strong> = all points to InfluxDB (only if enabled)
     </div>
   </div>
 
-  <!-- String-Analyse für gewählten Zeitraum -->
+  <!-- String analysis for selected period -->
   <div class="card" id="hsa-card" style="display:none">
-    <div class="ct"><span class="dot"></span>String-Analyse (gew&auml;hlter Zeitraum)</div>
+    <div class="ct"><span class="dot"></span>String-Analyse (gew&auml;hlter Period)</div>
     <div class="grid g3" id="hsa-grid"></div>
     <div style="font-size:10px;color:var(--mut);margin-top:8px">
-      MPP-Korridor basiert auf Vmpp (Betriebsspannung unter Last), nicht Voc. Gr&uuml;n = im Korridor, Orange = grenzwertig, Rot = au&szlig;erhalb. MPP-Min/Max im Datenblatt = Nennleistungsbereich, kein Sicherheitsalarm.
+      MPP range is based on Vmpp (operating voltage under load), not Voc. Green = in range, orange = borderline, red = outside. MPP min/max in datasheet = rated power range, not a safety alarm.
     </div>
   </div>
 
   <!-- KPI-Leiste -->
   <div class="kpi-grid" id="hist-kpi">
-    <div class="kpi"><div class="kl">Spitzenleistung</div><div class="kv" id="kpi-peak">--</div><div class="ks" id="kpi-peak-t">--</div></div>
-    <div class="kpi"><div class="kl">Ertrag (Zeitraum)</div><div class="kv" id="kpi-yield" style="color:var(--grn)">--</div><div class="ks">kWh</div></div>
-    <div class="kpi"><div class="kl">&Oslash; Leistung (Tag)</div><div class="kv" id="kpi-avg">--</div><div class="ks">W bei Erzeugung</div></div>
-    <div class="kpi"><div class="kl">DC-Spitze</div><div class="kv" id="kpi-dc">--</div><div class="ks">W Summe Strings</div></div>
-    <div class="kpi"><div class="kl">Messpunkte</div><div class="kv" id="kpi-pts">--</div><div class="ks">15-min Intervalle</div></div>
-    <div class="kpi"><div class="kl">Z&auml;hlerstand</div><div class="kv" id="kpi-energy" style="color:var(--blu)">--</div><div class="ks">kWh Gesamt</div></div>
+    <div class="kpi"><div class="kl">Peak power</div><div class="kv" id="kpi-peak">--</div><div class="ks" id="kpi-peak-t">--</div></div>
+    <div class="kpi"><div class="kl">Yield (Period)</div><div class="kv" id="kpi-yield" style="color:var(--grn)">--</div><div class="ks">kWh</div></div>
+    <div class="kpi"><div class="kl">Avg power (day)</div><div class="kv" id="kpi-avg">--</div><div class="ks">W while generating</div></div>
+    <div class="kpi"><div class="kl">DC peak</div><div class="kv" id="kpi-dc">--</div><div class="ks">W sum strings</div></div>
+    <div class="kpi"><div class="kl">Data points</div><div class="kv" id="kpi-pts">--</div><div class="ks">15-min Intervalle</div></div>
+    <div class="kpi"><div class="kl">Meter reading</div><div class="kv" id="kpi-energy" style="color:var(--blu)">--</div><div class="ks">kWh total</div></div>
   </div>
   <div id="cache-hint" class="cache-hint" style="display:none"></div>
 
   <!-- Navigationsleiste -->
   <div class="card" style="padding:10px 14px;margin-bottom:10px">
     <div class="nav-bar">
-      <button class="nav-btn" onclick="navShift(-1)" title="Vorheriger Zeitraum">&#8592;</button>
+      <button class="nav-btn" onclick="navShift(-1)" title="Vorheriger Period">&#8592;</button>
       <span class="nav-date" id="nav-label">--</span>
-      <button class="nav-btn" onclick="navShift(1)" title="N\u00e4chster Zeitraum" id="nav-next">&#8594;</button>
+      <button class="nav-btn" onclick="navShift(1)" title="N\u00e4chster Period" id="nav-next">&#8594;</button>
       <div class="nav-seg">
-        <button class="nav-btn" id="nb-day"   onclick="navMode('day')">Tag</button>
-        <button class="nav-btn" id="nb-week"  onclick="navMode('week')">Woche</button>
-        <button class="nav-btn" id="nb-month" onclick="navMode('month')">Monat</button>
+        <button class="nav-btn" id="nb-day"   onclick="navMode('day')">Day</button>
+        <button class="nav-btn" id="nb-week"  onclick="navMode('week')">Week</button>
+        <button class="nav-btn" id="nb-month" onclick="navMode('month')">Month</button>
       </div>
     </div>
   </div>
@@ -5907,19 +5919,19 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <!-- Charts (Chart.js) -->
   <div class="chart-grid">
     <div class="chart-box wide">
-      <div class="chart-title"><span id="chart-main-title">Leistung &amp; Erzeugung</span><span class="chart-legend" id="leg-main"></span></div>
+      <div class="chart-title"><span id="chart-main-title">Power &amp; production</span><span class="chart-legend" id="leg-main"></span></div>
       <div class="chart-wrap"><canvas id="chart-main"></canvas></div>
     </div>
     <div class="chart-box">
-      <div class="chart-title"><span>Phasenleistung L1/L2/L3</span></div>
+      <div class="chart-title"><span>Phase power L1/L2/L3</span></div>
       <div class="chart-wrap"><canvas id="chart-phases"></canvas></div>
     </div>
     <div class="chart-box">
-      <div class="chart-title"><span>PV-String Leistung</span></div>
+      <div class="chart-title"><span>PV string power</span></div>
       <div class="chart-wrap"><canvas id="chart-dc-power"></canvas></div>
     </div>
     <div class="chart-box">
-      <div class="chart-title"><span>String-Spannungen</span></div>
+      <div class="chart-title"><span>String voltages</span></div>
       <div class="chart-wrap"><canvas id="chart-dc-voltage"></canvas></div>
     </div>
     <div class="chart-box" id="chart-temp-box" style="display:none">
@@ -5927,28 +5939,28 @@ tr:hover td{background:rgba(255,255,255,.02)}
       <div class="chart-wrap"><canvas id="chart-temp"></canvas></div>
     </div>
     <div class="chart-box">
-      <div class="chart-title"><span>Netz &amp; Frequenz</span></div>
+      <div class="chart-title"><span>Grid &amp; frequency</span></div>
       <div class="chart-wrap"><canvas id="chart-grid"></canvas></div>
     </div>
     <div class="chart-box">
-      <div class="chart-title"><span>Energie-Z&auml;hler (kWh)</span></div>
+      <div class="chart-title"><span>Energy meter (kWh)</span></div>
       <div class="chart-wrap"><canvas id="chart-energy"></canvas></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="ct"><span class="dot"></span>Messwerte des gew&auml;hlten Zeitraums (neueste zuerst)</div>
+    <div class="ct"><span class="dot"></span>Messwerte des gew&auml;hlten Periods (neueste zuerst)</div>
     <div class="tbl-wrap">
     <table>
       <thead><tr>
-        <th>Zeitpunkt</th><th>AC [W]</th>
+        <th>Timestamp</th><th>AC [W]</th>
         <th>DC1 U</th><th>DC1 I</th><th>DC1 P</th>
         <th>DC2 U</th><th>DC2 I</th><th>DC2 P</th>
         <th id="th-dc3-1">DC3 U</th><th id="th-dc3-2">DC3 I</th><th id="th-dc3-3">DC3 P</th>
         <th>L1 U</th><th>L1 P</th><th>L2 U</th><th>L2 P</th><th>L3 U</th><th>L3 P</th>
         <th>Hz</th><th>kWh</th><th>St</th><th>Err</th>
       </tr></thead>
-      <tbody id="hTb"><tr><td colspan="22" style="color:var(--mut);text-align:center;padding:18px">Kein History-Import &ndash; History in den Einstellungen aktivieren</td></tr></tbody>
+      <tbody id="hTb"><tr><td colspan="22" style="color:var(--mut);text-align:center;padding:18px">No history import &ndash; enable history in settings</td></tr></tbody>
     </table>
     </div>
   </div>
@@ -5958,82 +5970,82 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <div class="tc" id="tab-yields">
   <div class="card" style="padding:13px 16px">
     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:14px">
-      <div><div class="muted" style="font-size:10px">Gesamtertrag</div><div style="font-weight:700;font-size:20px" id="y-total-kwh">--</div></div>
-      <div><div class="muted" style="font-size:10px">Gesamt &euro;</div><div style="font-weight:700;font-size:20px;color:var(--grn)" id="y-total-eur">--</div></div>
-      <div><div class="muted" style="font-size:10px">Erfasste Monate</div><div style="font-size:13px;font-weight:600" id="y-month-cnt">--</div></div>
-      <div><div class="muted" style="font-size:10px">Inbetriebnahme</div><div style="font-size:13px;font-weight:600" id="y-epoch">--</div></div>
+      <div><div class="muted" style="font-size:10px">Total yield</div><div style="font-weight:700;font-size:20px" id="y-total-kwh">--</div></div>
+      <div><div class="muted" style="font-size:10px">Total &euro;</div><div style="font-weight:700;font-size:20px;color:var(--grn)" id="y-total-eur">--</div></div>
+      <div><div class="muted" style="font-size:10px">Months recorded</div><div style="font-size:13px;font-weight:600" id="y-month-cnt">--</div></div>
+      <div><div class="muted" style="font-size:10px">Commissioning</div><div style="font-size:13px;font-weight:600" id="y-epoch">--</div></div>
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" onclick="loadYields()" title="Tabelle neu laden">&#8635; Aktualisieren</button>
-        <button class="btn" onclick="refreshYieldsAuto()" title="Monate aus dem lokalen History-Cache berechnen (nicht vom PIKO)">&#9889; Aus Cache</button>
-        <button class="btn" onclick="restoreYieldsBackup()" title="monthly-yields.json.bak oder State-Snapshot wiederherstellen">&#9851; Backup</button>
-        <button class="btn" onclick="restoreYieldsInflux()" title="Monatswerte aus InfluxDB laden (Snapshot, sonst yield.monthly)">&#128190; InfluxDB</button>
-        <button class="btn" onclick="clearYieldsAuto()" title="Automatisch berechnete Monatswerte entfernen">&#128465; Auto l&ouml;schen</button>
-        <button class="btn" onclick="addYieldYear()" title="Leere Jahres-Spalte hinzuf&uuml;gen">&#43; Jahr</button>
-        <button class="btn" onclick="fillYieldYears()" title="Alle Jahre von Inbetriebnahme bis heute">&#128197; Jahre auff&uuml;llen</button>
-        <button class="btn" onclick="exportYields('json')" title="JSON-Backup herunterladen">&#8595; JSON</button>
-        <button class="btn" onclick="exportYields('csv')" title="CSV f&uuml;r Excel">&#8595; CSV</button>
-        <button class="btn" onclick="document.getElementById('y-import-file').click()" title="JSON oder CSV importieren">&#8593; Import</button>
-        <button class="btn a" onclick="saveYieldSettings()" title="Verg&uuml;tung und kWp speichern">&#10003; Einstellungen</button>
+        <button class="btn" onclick="loadYields()" title="Reload table">&#8635; Refresh</button>
+        <button class="btn" onclick="refreshYieldsAuto()" title="Calculate months from local history cache (not from PIKO)">&#9889; From cache</button>
+        <button class="btn" onclick="restoreYieldsBackup()" title="Restore monthly-yields.json.bak or state snapshot">&#9851; Backup</button>
+        <button class="btn" onclick="restoreYieldsInflux()" title="Load monthly values from InfluxDB (snapshot, else yield.monthly)">&#128190; InfluxDB</button>
+        <button class="btn" onclick="clearYieldsAuto()" title="Remove automatically calculated monthly values">&#128465; Clear auto</button>
+        <button class="btn" onclick="addYieldYear()" title="Add empty year column">&#43; Year</button>
+        <button class="btn" onclick="fillYieldYears()" title="All years from commissioning through today">&#128197; Fill years</button>
+        <button class="btn" onclick="exportYields('json')" title="Download JSON backup">&#8595; JSON</button>
+        <button class="btn" onclick="exportYields('csv')" title="CSV for Excel">&#8595; CSV</button>
+        <button class="btn" onclick="document.getElementById('y-import-file').click()" title="Import JSON or CSV">&#8593; Import</button>
+        <button class="btn a" onclick="saveYieldSettings()" title="Save tariff and kWp">&#10003; Settings</button>
       </div>
     </div>
     <input type="file" id="y-import-file" accept=".json,.csv,.txt" style="display:none" onchange="importYieldsFile(this)">
     <div id="yieldMsg" style="margin-top:8px;font-size:11px;color:var(--mut)"></div>
     <div style="margin-top:6px;font-size:10px;color:var(--mut)">
-      <strong>Speicherort:</strong> <span class="yield-path" id="y-storage">–</span>
+      <strong>Storage:</strong> <span class="yield-path" id="y-storage">–</span>
       <span id="y-history-range" style="display:block;margin-top:4px"></span>
     </div>
   </div>
 
   <div class="card">
-    <div class="ct"><span class="dot"></span>Einstellungen &amp; Vergleich</div>
+    <div class="ct"><span class="dot"></span>Settings &amp; comparison</div>
     <div class="yield-toolbar">
-      <label>Verg&uuml;tung [&euro;/kWh]
-        <input type="text" id="y-tariff" value="0,3925" title="Einspeiseverg&uuml;tung in Euro pro kWh">
+      <label>Feed-in tariff [&euro;/kWh]
+        <input type="text" id="y-tariff" value="0,3925" title="Feed-in remuneration in euros per kWh">
       </label>
-      <label>Installierte Leistung [kWp]
-        <input type="text" id="y-kwp" placeholder="auto" title="Leer = aus Modul-Konfiguration">
+      <label>Installed capacity [kWp]
+        <input type="text" id="y-kwp" placeholder="auto" title="Empty = from module configuration">
       </label>
-      <label>Postleitzahl
-        <input type="text" id="y-plz" maxlength="5" placeholder="87781" title="5-stellige PLZ (Wetter + regionaler Vergleich)">
+      <label>Postal code
+        <input type="text" id="y-plz" maxlength="5" placeholder="87781" title="5-digit postal code (weather + regional comparison)">
       </label>
     </div>
     <div style="font-size:10px;color:var(--mut);line-height:1.6;margin-bottom:8px">
-      <strong>Manuell eingeben:</strong> Zelle anklicken &rarr; Monatswert in Wh eintragen (wie in Excel). Blaue Werte = manuell, wei&szlig;e = aus History-Cache berechnet.
-      Die Tabelle liegt unter <code>/opt/iobroker/iobroker-data/kostalpiko.N/</code> (nicht im Adapter-Ordner) und wird zusätzlich als State und nach InfluxDB gesichert.
-      <strong>Aus Cache</strong> = Server-Speicher (history-cache.json), <em>nicht</em> direkt vom Wechselrichter &middot; neue Rohdaten: Historie-Tab &rarr; „Vom PIKO laden“.
-      Gr&uuml;n/Rot = &uuml;ber/unter dem Durchschnitt aller Jahre f&uuml;r diesen Monat.
-      <strong>+ Jahr</strong> = leere Spalte f&uuml;r Vorjahre &middot; <strong>Import/Export</strong> = Backup oder Excel-Migration.
-      Regionale Referenz: <a href="https://ertragsdatenbank.de/auswertung/region.html" target="_blank" rel="noopener" style="color:var(--blu)">ertragsdatenbank.de</a>
+      <strong>Enter manually:</strong> Click a cell &rarr; enter monthly value in Wh (like Excel). Blue = manual, white = calculated from history cache.
+      The table is stored under <code>/opt/iobroker/iobroker-data/kostalpiko.N/</code> (not in the adapter folder) and is also backed up as state and to InfluxDB.
+      <strong>From cache</strong> = server storage (history-cache.json), <em>not</em> directly from the inverter &middot; new raw data: History tab &rarr; “Load from PIKO”.
+      Green/red = above/below the average of all years for this month.
+      <strong>+ Year</strong> = empty column for prior years &middot; <strong>Import/Export</strong> = backup or Excel migration.
+      Regional reference: <a href="https://ertragsdatenbank.de/auswertung/region.html" target="_blank" rel="noopener" style="color:var(--blu)">ertragsdatenbank.de</a>
     </div>
     <div class="kpi-grid" id="y-kpi"></div>
   </div>
 
   <div class="card">
-    <div class="ct"><span class="dot"></span>Monatsertr&auml;ge [Wh] &ndash; Jahre als Spalten</div>
+    <div class="ct"><span class="dot"></span>Monthly yields [Wh] &ndash; years as columns</div>
     <div class="yield-grid-wrap">
       <table class="yield-grid" id="y-grid">
-        <thead><tr><th class="ymonth">Monat</th></tr></thead>
-        <tbody><tr><td class="ymonth" style="color:var(--mut)">Lade...</td></tr></tbody>
+        <thead><tr><th class="ymonth">Month</th></tr></thead>
+        <tbody><tr><td class="ymonth" style="color:var(--mut)">Loading...</td></tr></tbody>
       </table>
     </div>
   </div>
 
   <div class="card">
-    <div class="ct"><span class="dot"></span>Jahresvergleich (Balkendiagramm)</div>
+    <div class="ct"><span class="dot"></span>Year comparison (bar chart)</div>
     <div class="nav-bar" style="margin-bottom:10px">
       <div class="nav-seg">
         <button class="nav-btn active" id="ych-mwh" onclick="setYieldChartUnit('mwh')">MWh</button>
         <button class="nav-btn" id="ych-kwh" onclick="setYieldChartUnit('kwhkwp')">kWh/kWp</button>
       </div>
       <div style="margin-left:auto;display:flex;gap:6px">
-        <button class="nav-btn" onclick="selectAllChartYears(true)">Alle</button>
-        <button class="nav-btn" onclick="selectAllChartYears(false)">Keine</button>
-        <button class="nav-btn" onclick="selectRecentChartYears(3)">Letzte 3</button>
+        <button class="nav-btn" onclick="selectAllChartYears(true)">All</button>
+        <button class="nav-btn" onclick="selectAllChartYears(false)">None</button>
+        <button class="nav-btn" onclick="selectRecentChartYears(3)">Last 3</button>
       </div>
     </div>
     <div class="yield-years" id="y-chart-years"></div>
     <div class="chart-box wide" style="min-height:320px">
-      <div class="chart-title"><span>Monatsvergleich nach Jahren</span></div>
+      <div class="chart-title"><span>Monthly comparison by year</span></div>
       <div class="chart-wrap" style="height:280px"><canvas id="chart-yields"></canvas></div>
     </div>
   </div>
@@ -6042,9 +6054,9 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <!-- NODES -->
 <div class="tc" id="tab-nodes">
   <div class="card">
-    <div class="ct"><span class="dot"></span>ioBroker Datenpunkte</div>
-    <table><thead><tr><th>State-ID</th><th>Name</th><th>Typ</th><th>Wert</th><th>Einheit</th></tr></thead>
-    <tbody id="nTb"><tr><td colspan="5" style="color:var(--mut);text-align:center;padding:16px">Lade...</td></tr></tbody></table>
+    <div class="ct"><span class="dot"></span>ioBroker Data points</div>
+    <table><thead><tr><th>State-ID</th><th>Name</th><th>Type</th><th>Value</th><th>Unit</th></tr></thead>
+    <tbody id="nTb"><tr><td colspan="5" style="color:var(--mut);text-align:center;padding:16px">Loading...</td></tr></tbody></table>
   </div>
 </div>
 
@@ -6052,36 +6064,36 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <div class="tc" id="tab-logs">
   <div class="tb">
     <label>Level:<select id="lvlF" onchange="renderLogs()">
-      <option value="">Alle</option><option>SYSTEM</option><option>INFO</option><option>WARN</option><option>ERROR</option><option>DEBUG</option>
+      <option value="">All</option><option>SYSTEM</option><option>INFO</option><option>WARN</option><option>ERROR</option><option>DEBUG</option>
     </select></label>
-    <label><input type="checkbox" id="aScrl" checked> An neueste halten</label>
-    <button class="btn" onclick="loadLogs()">&#8635; Aktualisieren</button>
-    <button class="btn" onclick="clearLogs()">&#128465; L&ouml;schen</button>
+    <label><input type="checkbox" id="aScrl" checked> Keep at newest</label>
+    <button class="btn" onclick="loadLogs()">&#8635; Refresh</button>
+    <button class="btn" onclick="clearLogs()">&#128465; Clear</button>
   </div>
   <div class="lw" id="lWrap"></div>
 </div>
 
 <!-- SYSTEM -->
 <div class="tc" id="tab-system">
-  <div class="card"><div class="ct"><span class="dot"></span>Adapter-Info</div><div id="sysInfo">Lade...</div></div>
-  <div class="card"><div class="ct"><span class="dot"></span>History &amp; InfluxDB-Sync</div><div id="sysHist">Lade...</div></div>
+  <div class="card"><div class="ct"><span class="dot"></span>Adapter info</div><div id="sysInfo">Loading...</div></div>
+  <div class="card"><div class="ct"><span class="dot"></span>History &amp; InfluxDB-Sync</div><div id="sysHist">Loading...</div></div>
 
   <div class="card" style="border-color:var(--acc)">
-    <div class="ct"><span class="dot"></span>Sync-Aktionen</div>
+    <div class="ct"><span class="dot"></span>Sync actions</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn" onclick="triggerSync()" id="btnSync">&#8635; Neue Punkte synchronisieren</button>
-      <button class="btn" style="border-color:var(--acc);color:var(--acc)" onclick="confirmSyncAll()" id="btnSyncAll">&#9733; Sync-All (gesamte Historie)</button>
-      <button class="btn" onclick="loadData()">&#8635; Live-Daten neu laden</button>
+      <button class="btn" onclick="triggerSync()" id="btnSync">&#8635; Sync new points</button>
+      <button class="btn" style="border-color:var(--acc);color:var(--acc)" onclick="confirmSyncAll()" id="btnSyncAll">&#9733; Sync-All (full history)</button>
+      <button class="btn" onclick="loadData()">&#8635; Reload live data</button>
     </div>
     <div id="syncMsg" style="margin-top:10px;font-size:12px;color:var(--mut)"></div>
   </div>
 
   <div class="card">
-    <div class="ct"><span class="dot"></span>Wo werden InfluxDB-Verbindungsdaten konfiguriert?</div>
+    <div class="ct"><span class="dot"></span>Where is the InfluxDB connection configured?</div>
     <div style="font-size:13px;line-height:1.75;color:var(--mut)">
-      <p>Die Verbindung zum InfluxDB-Server <strong style="color:var(--txt)">(Host, Port, Datenbank, Token)</strong> wird <strong style="color:var(--txt)">nicht hier</strong> eingetragen, sondern im:</p>
-      <p style="margin-top:6px;padding:8px 12px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--bd);font-family:monospace;color:var(--blu)">ioBroker Admin &rarr; Adapter &rarr; InfluxDB &rarr; Instanz konfigurieren</p>
-      <p style="margin-top:8px">Dieser Adapter kennt nur den <strong style="color:var(--txt)">Namen der Instanz</strong> (z.&nbsp;B. <code>influxdb.0</code>) und schickt die Daten per internem <code>sendTo()</code>-Aufruf dorthin. Die Instanz leitet sie dann mit dem korrekten historischen Zeitstempel an InfluxDB weiter. Monatserträge &auml;lter als die Influx-Retention (hier typisch 1&nbsp;Jahr) werden nicht geschrieben – die volle Tabelle liegt als JSON-Snapshot mit aktuellem Zeitstempel in <code>yields.snapshot</code>.</p>
+      <p>The connection to the InfluxDB server <strong style="color:var(--txt)">(host, port, database, token)</strong> is <strong style="color:var(--txt)">not entered here</strong>, but in:</p>
+      <p style="margin-top:6px;padding:8px 12px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--bd);font-family:monospace;color:var(--blu)">ioBroker Admin &rarr; Adapter &rarr; InfluxDB &rarr; configure instance</p>
+      <p style="margin-top:8px">This adapter only knows the <strong style="color:var(--txt)">instance name</strong> (z.&nbsp;B. <code>influxdb.0</code>) and sends data via internal <code>sendTo()</code> call. The instance forwards them to InfluxDB with the correct historical timestamp. Monthly yields older than Influx retention (typically 1&nbsp;year here) are not written – the full table is stored as a JSON snapshot with current timestamp in <code>yields.snapshot</code>.</p>
     </div>
   </div>
 </div>
