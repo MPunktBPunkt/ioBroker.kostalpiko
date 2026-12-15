@@ -111,7 +111,7 @@ window.loadData=function(){
     var on=allData.online===1;
     document.getElementById('sdot').className='sd'+(on?' on':'');
     document.getElementById('stxt').textContent=on?'Online':'Offline';
-    if(allData._ts) document.getElementById('lUpd').textContent='Aktualisiert '+new Date(allData._ts).toLocaleTimeString('de-DE');
+    if(allData._ts) document.getElementById('lUpd').textContent='Updated '+new Date(allData._ts).toLocaleTimeString('en-GB');
     var b=document.getElementById('sBadge'); b.textContent=allData.status||'--'; b.className='sb'+(on?' on':'');
     function s(id,k,dec){var v=allData[k];document.getElementById(id).textContent=v!=null?(dec!=null?Number(v).toFixed(dec):v):'--';}
     s('d-acp','ac.power'); s('d-etot','energy.total'); s('d-eday','energy.today');
@@ -121,7 +121,7 @@ window.loadData=function(){
     var effEl=document.getElementById('d-eff');
     if(effEl) effEl.textContent=(eff>0)?Number(eff).toFixed(1):'--';
     var effHint=document.getElementById('d-eff-hint');
-    if(effHint) effHint.textContent=effExp>0?'Soll ~'+Number(effExp).toFixed(1)+' %':'DC \u2192 AC';
+    if(effHint) effHint.textContent=effExp>0?'Target ~'+Number(effExp).toFixed(1)+' %':'DC \u2192 AC';
     s('d-s1v','pv.string1.voltage',0); s('d-s1a','pv.string1.current',2);
     s('d-s2v','pv.string2.voltage'); s('d-s2a','pv.string2.current',2);
     s('d-s3v','pv.string3.voltage'); s('d-s3a','pv.string3.current',2);
@@ -168,9 +168,9 @@ function navGetRange(){
 
 function navLabel(range){
   var f=range.from, t=new Date(range.to); t.setDate(t.getDate()-1);
-  if(navViewMode==='day') return f.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
-  if(navViewMode==='week') return f.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' – '+t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
-  return f.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  if(navViewMode==='day') return f.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
+  if(navViewMode==='week') return f.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})+' – '+t.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'});
+  return f.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 }
 
 function navFilter(rows){
@@ -210,9 +210,9 @@ function voltStatus(voltage,cfg){
   var pct=Math.round(voltage/mid*100);
   var color=voltColor(voltage,cfg);
   var label=pct+'%';
-  if(voltage>=cfg.mppMin&&voltage<=cfg.mppMax) label+=' im MPP-Korridor';
-  else if(voltage<cfg.mppMin) label+=' unter Korridor';
-  else label+=' über Korridor';
+  if(voltage>=cfg.mppMin&&voltage<=cfg.mppMax) label+=' in MPP range';
+  else if(voltage<cfg.mppMin) label+=' below range';
+  else label+=' above range';
   return {pct:pct,label:label,color:color};
 }
 
@@ -260,14 +260,14 @@ function calcHistTempPoint(r, cfg, histCfg){
 
 function tempQualityLabel(q){
   if(q==='ABSOLUT') return {text:'\u2713 absolut valide',color:'var(--grn)'};
-  if(q==='EINGESCHRAENKT') return {text:'~ eingeschr\u00e4nkt',color:'var(--orn)'};
-  return {text:'\u00d7 ung\u00fcltig',color:'var(--mut)'};
+  if(q==='EINGESCHRAENKT') return {text:'~ limited',color:'var(--orn)'};
+  return {text:'× invalid',color:'var(--mut)'};
 }
 
 function invLimitWarnings(vMin,vMax,current,cfg){
   var w=[];
   if(!cfg||!vMax) return w;
-  if(cfg.invDcMaxV&&vMax>cfg.invDcMaxV) w.push('Spitze '+vMax+'V > Udcmax '+cfg.invDcMaxV+'V');
+  if(cfg.invDcMaxV&&vMax>cfg.invDcMaxV) w.push('Peak '+vMax+'V > Udcmax '+cfg.invDcMaxV+'V');
   if(cfg.invDcMinV&&current>0.1&&vMin<cfg.invDcMinV) w.push('Minimum '+vMin+'V < Udcmin '+cfg.invDcMinV+'V');
   if(cfg.invDcMaxA&&current>cfg.invDcMaxA) w.push('I > Idmax '+cfg.invDcMaxA+'A');
   return w;
@@ -275,7 +275,7 @@ function invLimitWarnings(vMin,vMax,current,cfg){
 
 function renderStringCard(cfg,volts,currs,titlePrefix){
   if(!volts.length){
-    return '<div class="vc"><div class="vl">'+titlePrefix+cfg.id+'</div><div style="color:var(--mut);font-size:12px;margin-top:4px">Keine Erzeugung im Zeitraum</div></div>';
+    return '<div class="vc"><div class="vl">'+titlePrefix+cfg.id+'</div><div style="color:var(--mut);font-size:12px;margin-top:4px">No production in this period</div></div>';
   }
   var vMin=Math.min.apply(null,volts), vMax=Math.max.apply(null,volts);
   var vAvg=Math.round(volts.reduce(function(a,b){return a+b;},0)/volts.length);
@@ -288,16 +288,16 @@ function renderStringCard(cfg,volts,currs,titlePrefix){
   var st=voltStatus(vAvg,cfg);
   var invLine='';
   if(cfg.invDcMaxA||cfg.invMppMin){
-    invLine='<div style="font-size:10px;color:var(--mut);margin-top:2px">WR-Grenzen (Sicherheit): U '+cfg.invDcMinV+'–'+cfg.invDcMaxV+'V · I<sub>max</sub> '+cfg.invDcMaxA+'A · MPP '+cfg.invMppMin+'–'+cfg.invMppMax+'V = Nennleistungsbereich</div>';
+    invLine='<div style="font-size:10px;color:var(--mut);margin-top:2px">Inverter limits (safety): U '+cfg.invDcMinV+'–'+cfg.invDcMaxV+'V · I<sub>max</sub> '+cfg.invDcMaxA+'A · MPP '+cfg.invMppMin+'–'+cfg.invMppMax+'V = rated power range</div>';
   }
   var warnLine=invW.length?'<div style="font-size:10px;color:var(--red);margin-top:2px">⚠ '+invW.join(' · ')+'</div>':'';
   return '<div class="vc">'+
-    '<div class="vl">'+titlePrefix+cfg.id+' ('+cfg.modules+' Module)</div>'+
+    '<div class="vl">'+titlePrefix+cfg.id+' ('+cfg.modules+' modules)</div>'+
     '<div style="font-size:13px;font-weight:700;margin:4px 0">'+
       '<span style="color:'+st.color+'">'+vMin+'–'+vMax+'</span> V '+
       '<span style="color:var(--mut);font-weight:400">(Ø '+vAvg+' · '+vPerMod+' V/Mod)</span></div>'+
-    '<div style="font-size:11px;color:var(--mut)">MPP-Korridor: '+cfg.mppMin+'–'+cfg.mppMax+' V · '+okPct+'% im Bereich</div>'+
-    '<div style="font-size:11px;color:var(--mut)">I<sub>max</sub>: '+iMax.toFixed(2)+' A · Nenn: '+cfg.expectedPower+' Wp · Soll-MPP: '+cfg.expectedMpp+' V</div>'+
+    '<div style="font-size:11px;color:var(--mut)">MPP-Range: '+cfg.mppMin+'–'+cfg.mppMax+' V · '+okPct+'% in range</div>'+
+    '<div style="font-size:11px;color:var(--mut)">I<sub>max</sub>: '+iMax.toFixed(2)+' A · Rated: '+cfg.expectedPower+' Wp · Target MPP: '+cfg.expectedMpp+' V</div>'+
     invLine+warnLine+
     '</div>';
 }
@@ -334,7 +334,7 @@ function calcPeriodStats(rows){
   var avgW=prod.length?Math.round(prod.reduce(function(s,r){return s+r.acTotalPower;},0)/prod.length):0;
   return {
     peakW:peakW,
-    peakTime:peakTs?new Date(peakTs).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'--',
+    peakTime:peakTs?new Date(peakTs).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'--',
     yieldKwh:yieldKwh,
     avgW:avgW,
     maxDc:maxDc,
@@ -352,7 +352,7 @@ function renderKpis(stats){
     return;
   }
   document.getElementById('kpi-peak').textContent=stats.peakW+' W';
-  document.getElementById('kpi-peak-t').textContent='um '+stats.peakTime;
+  document.getElementById('kpi-peak-t').textContent='at '+stats.peakTime;
   document.getElementById('kpi-yield').textContent=stats.yieldKwh.toFixed(2);
   document.getElementById('kpi-avg').textContent=stats.avgW+' W';
   document.getElementById('kpi-dc').textContent=stats.maxDc+' W';
@@ -375,17 +375,17 @@ function dsLine(rows,fn,color,label,yAxis){
 function renderCharts(filtered,range){
   if(typeof Chart==='undefined'){
     var hint=document.getElementById('cache-hint');
-    if(hint){hint.style.display='';hint.textContent='Chart.js nicht geladen – CDN prüfen';}
+    if(hint){hint.style.display='';hint.textContent='Chart.js not loaded – check CDN';}
     return;
   }
   var sorted=filtered.slice().sort(function(a,b){return rowTs(a)-rowTs(b);});
   var has3=histStringCount>=3;
   var titleEl=document.getElementById('chart-main-title');
-  if(titleEl) titleEl.textContent='Leistung & Erzeugung – '+navLabel(range);
+  if(titleEl) titleEl.textContent='Power & production – '+navLabel(range);
 
   var mainDs=[
-    dsLine(sorted,function(r){return r.acTotalPower;},'#f6c90e','AC Gesamt','y'),
-    dsLine(sorted,function(r){return dcPower(r,1)+dcPower(r,2)+dcPower(r,3);},'#3fb950','DC Summe','y')
+    dsLine(sorted,function(r){return r.acTotalPower;},'#f6c90e','AC total','y'),
+    dsLine(sorted,function(r){return dcPower(r,1)+dcPower(r,2)+dcPower(r,3);},'#3fb950','DC sum','y')
   ];
   makeChart('chart-main',{
     type:'line',
@@ -499,7 +499,7 @@ function renderCharts(filtered,range){
   var energyRows=sorted.filter(function(r){return r.totalEnergy>0;});
   makeChart('chart-energy',{
     type:'line',
-    data:{datasets:[dsLine(energyRows,function(r){return r.totalEnergy;},'#58a6ff','Gesamt kWh','y')]},
+    data:{datasets:[dsLine(energyRows,function(r){return r.totalEnergy;},'#58a6ff','Total kWh','y')]},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       scales:{x:tsOpt(navViewMode),y:valOpt('kWh','','#58a6ff')}}
   });
@@ -513,10 +513,10 @@ function renderInvSpecsCard(inv){
   var g=inv.grid||{};
   document.getElementById('inv-specs-body').innerHTML=
     '<div class="grid g4">'+
-    '<div class="vc"><div class="vl">Modell</div><div class="vv" style="font-size:16px">'+inv.modelName+'</div><div class="vu">Nenn '+inv.pacNom+' W</div></div>'+
+    '<div class="vc"><div class="vl">Model</div><div class="vv" style="font-size:16px">'+inv.modelName+'</div><div class="vu">Rated '+inv.pacNom+' W</div></div>'+
     '<div class="vc"><div class="vl">DC Eingang</div><div class="vv" style="font-size:14px">'+inv.dcMinV+'–'+inv.dcMaxV+' V</div><div class="vu">MPP '+inv.mppMinActive+'–'+inv.mppMax+' V · I<sub>max</sub> '+inv.dcMaxA+' A/String</div></div>'+
     '<div class="vc"><div class="vl">AC Netz (DE)</div><div class="vv" style="font-size:14px">'+g.acMinV+'–'+g.acMaxV+' V</div><div class="vu">'+g.fMin+'–'+g.fMax+' Hz</div></div>'+
-    '<div class="vc"><div class="vl">Nenn-DC</div><div class="vv" style="font-size:14px">'+inv.udcNom+' V</div><div class="vu">laut Kostal-Datenblatt</div></div>'+
+    '<div class="vc"><div class="vl">Nominal DC</div><div class="vv" style="font-size:14px">'+inv.udcNom+' V</div><div class="vu">per Kostal datasheet</div></div>'+
     '</div>';
 }
 
@@ -528,24 +528,24 @@ function renderWeatherCard(w){
   var loc=document.getElementById('w-loc');
   if(loc) loc.textContent='('+w.plz+' '+w.place+(w.state?', '+w.state:'')+')';
   var sun=document.getElementById('w-sun');
-  if(sun) sun.textContent=w.sunshineH!=null?w.sunshineH.toLocaleString('de-DE'):'–';
+  if(sun) sun.textContent=w.sunshineH!=null?w.sunshineH.toLocaleString('en-GB'):'–';
   var desc=document.getElementById('w-desc');
   if(desc) desc.textContent=w.weather||'–';
   var temp=document.getElementById('w-temp');
-  if(temp) temp.textContent=w.tempMax!=null?'max. '+w.tempMax.toLocaleString('de-DE')+' °C':'';
+  if(temp) temp.textContent=w.tempMax!=null?'max. '+w.tempMax.toLocaleString('en-GB')+' °C':'';
   var cloud=document.getElementById('w-cloud');
   if(cloud) cloud.textContent=w.cloudPct!=null?w.cloudPct:'–';
   var rain=document.getElementById('w-rain');
   if(rain){
     var parts=[];
-    if(w.precipMm!=null) parts.push(w.precipMm.toLocaleString('de-DE')+' mm');
-    if(w.precipCurrent!=null&&w.precipCurrent>0) parts.push('jetzt '+w.precipCurrent.toLocaleString('de-DE')+' mm/h');
-    if(w.precipForecast!=null&&w.precipForecast>0) parts.push('Prognose '+w.precipForecast.toLocaleString('de-DE')+' mm');
+    if(w.precipMm!=null) parts.push(w.precipMm.toLocaleString('en-GB')+' mm');
+    if(w.precipCurrent!=null&&w.precipCurrent>0) parts.push('now '+w.precipCurrent.toLocaleString('en-GB')+' mm/h');
+    if(w.precipForecast!=null&&w.precipForecast>0) parts.push('Forecast '+w.precipForecast.toLocaleString('en-GB')+' mm');
     rain.textContent=parts.length?parts.join(' · '):'–';
   }
   var src=document.getElementById('w-src');
   if(src&&w.updatedAt){
-    src.textContent='Quelle: '+w.source+' · Aktualisiert '+new Date(w.updatedAt).toLocaleTimeString('de-DE');
+    src.textContent='Source: '+w.source+' · Updated '+new Date(w.updatedAt).toLocaleTimeString('en-GB');
   }
 }
 
@@ -593,9 +593,9 @@ function updateStaleHint(filtered){
   var lastTs=rowTs(sorted[sorted.length-1]);
   var ageMin=Math.round((Date.now()-lastTs)/60000);
   if(ageMin>20){
-    var lastTime=new Date(lastTs).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    var lastTime=new Date(lastTs).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     cacheHint.style.display='';
-    cacheHint.textContent='\u26a0 Letzter Messpunkt um '+lastTime+' (vor '+ageMin+' Min) – Nachhol-Abruf vom PIKO läuft automatisch.';
+    cacheHint.textContent='⚠ Last data point at '+lastTime+' ('+ageMin+' min ago) – catch-up fetch from PIKO runs automatically.';
   } else if(!cacheHint.dataset.loading){
     cacheHint.style.display='none';
   }
@@ -611,10 +611,10 @@ var histLoadTimer=null;
 var histStaleFetchTimer=null;
 window.loadHistory=function(keepNav){
   var li=document.getElementById('h-li');
-  if(li&&(!keepNav||li.textContent==='--')) li.textContent='Lade…';
+  if(li&&(!keepNav||li.textContent==='--')) li.textContent='Loading…';
   fetch(window.location.origin+'/api/history').then(function(r){return r.json();}).then(function(j){
     if(j.loading && (!j.rows||j.rows.length===0)){
-      if(li) li.textContent='Lade Historiendaten… (bitte warten)';
+      if(li) li.textContent='Loading history data… (please wait)';
       if(!histLoadTimer) histLoadTimer=setTimeout(function(){histLoadTimer=null;loadHistory(true);},3000);
       return;
     }
@@ -627,19 +627,19 @@ window.loadHistory=function(keepNav){
     histRows=j.rows||[];
     document.getElementById('h-cnt').textContent=newCount||histRows.length;
     document.getElementById('h-ep').textContent=j.pikoEpoch?j.pikoEpoch.substring(0,10):'--';
-    document.getElementById('h-li').textContent=j.lastImported?new Date(j.lastImported).toLocaleString('de-DE'):'noch kein Import';
+    document.getElementById('h-li').textContent=j.lastImported?new Date(j.lastImported).toLocaleString('en-GB'):'no import yet';
     if(histRows.length){
       var f=histRows[histRows.length-1],l=histRows[0];
       document.getElementById('h-rng').textContent=(f.date||'').substring(0,10)+' – '+(l.date||'').substring(0,10);
     } else {
-      document.getElementById('h-rng').textContent='Keine Daten';
+      document.getElementById('h-rng').textContent='No data';
     }
     var cacheHint=document.getElementById('cache-hint');
     if(cacheHint){
       if(j.loading&&histRows.length){
         cacheHint.style.display='';
         cacheHint.dataset.loading='1';
-        cacheHint.textContent='\u23f3 Aktualisiere vom PIKO\u2026 (Cache-Daten werden angezeigt)';
+        cacheHint.textContent='\u23f3 Aktualisiere vom PIKO\u2026 (showing cached data)';
       } else {
         delete cacheHint.dataset.loading;
         cacheHint.style.display='none';
@@ -657,7 +657,7 @@ window.loadHistory=function(keepNav){
       histStaleFetchTimer=setTimeout(function(){
         histStaleFetchTimer=null;
         var msg=document.getElementById('histSyncMsg');
-        if(msg) msg.textContent='\u23f3 Tagesdaten veraltet – hole LogDaten.dat vom PIKO…';
+        if(msg) msg.textContent='⏳ Today’s data is stale – fetching LogDaten.dat from PIKO…';
         fetch(window.location.origin+'/api/trigger-history').then(function(){
           setTimeout(function(){loadHistory(true);},6000);
         }).catch(function(){});
@@ -665,10 +665,10 @@ window.loadHistory=function(keepNav){
     }
     if(dataChanged&&keepNav){
       var msg=document.getElementById('histSyncMsg');
-      if(msg) msg.textContent='✓ Neue Daten geladen ('+newCount+' Punkte)';
+      if(msg) msg.textContent='✓ New data loaded ('+newCount+' points)';
     }
   }).catch(function(){
-    if(li) li.textContent='Fehler beim Laden';
+    if(li) li.textContent='Error loading';
   });
 };
 
@@ -683,11 +683,11 @@ function renderHistTable(rows){
   var has3=histStringCount>=3;
   var cols=has3?22:19;
   if(!r.length){
-    tb.innerHTML='<tr><td colspan="'+cols+'" style="color:var(--mut);text-align:center;padding:16px">Keine Daten für diesen Zeitraum</td></tr>'; return;
+    tb.innerHTML='<tr><td colspan="'+cols+'" style="color:var(--mut);text-align:center;padding:16px">No data for this period</td></tr>'; return;
   }
   var rev=r.slice().sort(function(a,b){return rowTs(b)-rowTs(a);});
   tb.innerHTML=rev.map(function(row){
-    var dt=row.date?new Date(row.date).toLocaleString('de-DE'):'--';
+    var dt=row.date?new Date(row.date).toLocaleString('en-GB'):'--';
     var dim=row.acTotalPower===0?'style="color:var(--mut)"':'';
     var active=row.acTotalPower>=50;
     var c1=getStringCfg(1), c2=getStringCfg(2), c3=getStringCfg(3);
@@ -725,26 +725,26 @@ window.triggerSync=function(){
   fetch(window.location.origin+'/api/trigger-history').then(function(){
     setTimeout(function(){loadHistory(true);},4000);
     setTimeout(function(){loadHistory(true);},10000);
-    setTimeout(function(){histMsg('✓ PIKO-Abruf gestartet – Anzeige wird automatisch aktualisiert');},500);
+    setTimeout(function(){histMsg('✓ PIKO fetch started – view will refresh automatically');},500);
     setTimeout(function(){histMsg('');},15000);
-  }).catch(function(e){ histMsg('Fehler: '+e.message); });
+  }).catch(function(e){ histMsg('Error: '+e.message); });
 };
 
 window.confirmSyncAll=function(){
-  if(!confirm('Sync-All: Alle Datenpunkte der letzten ~6 Monate werden an InfluxDB \u00fcbertragen.\n\nDas kann je nach Datenmenge einige Minuten dauern.\n\nFortfahren?')) return;
-  histMsg('Vollsync gestartet \u2013 bitte warten, das kann einige Minuten dauern...');
+  if(!confirm('Sync-All: All data points from the last ~6 months will be sent to InfluxDB.\n\nThis may take several minutes depending on data volume.\n\nContinue?')) return;
+  histMsg('Full sync started – please wait, this may take several minutes...');
   var btn=document.getElementById('btnSyncAll');
-  if(btn){ btn.disabled=true; btn.textContent='\u23F3 L\u00e4uft...'; }
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Running...'; }
   fetch(window.location.origin+'/api/sync-all').then(function(){
-    histMsg('Vollsync l\u00e4uft. Anzeige wird in ca. 30 s aktualisiert.');
+    histMsg('Full sync running. View will refresh in about 30 s.');
     setTimeout(function(){
       loadHistory(true);
-      if(btn){ btn.disabled=false; btn.textContent='\u2605 Sync-All (gesamte Historie)'; }
+      if(btn){ btn.disabled=false; btn.textContent='★ Sync-All (full history)'; }
       histMsg('');
     }, 30000);
   }).catch(function(e){
-    histMsg('Fehler: '+e.message);
-    if(btn){ btn.disabled=false; btn.textContent='\u2605 Sync-All (gesamte Historie)'; }
+    histMsg('Error: '+e.message);
+    if(btn){ btn.disabled=false; btn.textContent='★ Sync-All (full history)'; }
   });
 };
 
@@ -770,15 +770,15 @@ window.renderStringAnalysis=function(){
     var invW=invLimitWarnings(av,av,ai||0,scfg);
     var invHint='';
     if(scfg.invDcMaxA){
-      invHint='<div style="font-size:10px;color:var(--mut)">WR (Sicherheit): U '+scfg.invDcMinV+'–'+scfg.invDcMaxV+'V · I<sub>max</sub> '+scfg.invDcMaxA+'A</div>';
+      invHint='<div style="font-size:10px;color:var(--mut)">Inverter (safety): U '+scfg.invDcMinV+'–'+scfg.invDcMaxV+'V · I<sub>max</sub> '+scfg.invDcMaxA+'A</div>';
     }
     var warnLine=invW.length?'<div style="font-size:10px;color:var(--red)">⚠ '+invW.join(' · ')+'</div>':'';
-    box.innerHTML='<div class="vl">String '+n+' ('+scfg.modules+' Module)</div>'+
+    box.innerHTML='<div class="vl">String '+n+' ('+scfg.modules+' modules)</div>'+
       '<div style="font-size:13px;font-weight:700;margin:3px 0">'+
         '<span style="color:'+st.color+'">'+(av||'--')+'</span>'+
         ' / <span style="color:var(--mut)">'+scfg.expectedMpp+'</span> V MPP</div>'+
-      '<div style="font-size:10px;color:var(--mut)">'+vPerMod+' V/Mod · ~'+pEst+' W · Nenn '+ep+' Wp</div>'+
-      '<div style="font-size:10px;color:var(--mut)">Korridor: '+scfg.mppMin+'–'+scfg.mppMax+' V (Vmpp-basiert)</div>'+
+      '<div style="font-size:10px;color:var(--mut)">'+vPerMod+' V/Mod · ~'+pEst+' W · Rated '+ep+' Wp</div>'+
+      '<div style="font-size:10px;color:var(--mut)">Range: '+scfg.mppMin+'–'+scfg.mppMax+' V (Vmpp-basiert)</div>'+
       invHint+warnLine;
   });
   var card=document.getElementById('sa-card');
@@ -803,15 +803,15 @@ window.renderTemperatureAnalysis=function(){
     var q=s.tempQuality||'UNGUELTIG';
     var ql=tempQualityLabel(q);
     var showTemp=(q!=='UNGUELTIG'&&s.tempC!=null);
-    var tempTxt=showTemp?s.tempC.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' \u00b0C':'--';
+    var tempTxt=showTemp?s.tempC.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1})+' \u00b0C':'--';
     var tempStyle=showTemp?(q==='EINGESCHRAENKT'?'opacity:0.92;border-bottom:1px dashed var(--orn);display:inline-block':'opacity:1'):'opacity:0.5';
-    var unc=s.uncertainty!=null?'\u00b1 '+s.uncertainty.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' K':'';
+    var unc=s.uncertainty!=null?'\u00b1 '+s.uncertainty.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1})+' K':'';
     var alertTxt=(showTemp&&s.alert&&s.alert!=='UNBEKANNT')?(tempAlertIcon(s.alert)+' '+s.alert):'';
-    box.innerHTML='<div class="vl">\ud83c\udf21 String '+s.id+' ('+s.modules+' Module)</div>'+
-      '<div style="font-size:10px;color:var(--mut);margin-top:2px">'+(s.vmppPerModule?s.vmppPerModule.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}):'--')+' V/Modul</div>'+
+    box.innerHTML='<div class="vl">\ud83c\udf21 String '+s.id+' ('+s.modules+' modules)</div>'+
+      '<div style="font-size:10px;color:var(--mut);margin-top:2px">'+(s.vmppPerModule?s.vmppPerModule.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1}):'--')+' V/module</div>'+
       '<div style="font-size:18px;font-weight:700;margin:6px 0;color:'+(showTemp?tempColor(s.tempC):'var(--mut)')+'"><span style="'+tempStyle+'">'+tempTxt+'</span></div>'+
       '<div style="font-size:10px;color:'+ql.color+'">'+unc+(unc?' \u00b7 ':'')+ql.text+'</div>'+
-      '<div style="font-size:10px;color:var(--mut);margin-top:2px">MPP-Nutzung: '+(s.mppUtilization?s.mppUtilization.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}):'--')+'% \u00b7 Verlust: '+(s.tempLossW||0)+' W</div>'+
+      '<div style="font-size:10px;color:var(--mut);margin-top:2px">MPP utilization: '+(s.mppUtilization?s.mppUtilization.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1}):'--')+'% · Loss: '+(s.tempLossW||0)+' W</div>'+
       (alertTxt?'<div style="font-size:10px;margin-top:2px">'+alertTxt+'</div>':'');
   });
   ['1','2','3'].forEach(function(n){
@@ -825,12 +825,12 @@ window.renderTemperatureAnalysis=function(){
     sys.style.display='';
     var dT=cfg.system.deltaStrings;
     var dValid=cfg.system.deltaValid;
-    var dTxt=(dValid&&dT!=null)?(((dT>0?'+':'')+dT.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}))+' K'):'--';
+    var dTxt=(dValid&&dT!=null)?(((dT>0?'+':'')+dT.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1}))+' K'):'--';
     var sysAlert=(cfg.system.systemAlert&&cfg.system.systemAlert!=='UNBEKANNT')?cfg.system.systemAlert:null;
-    sys.innerHTML='<div class="vl">System-Temperatur</div>'+
-      '<div style="font-size:12px;margin-top:4px">\u0394T String 1\u21942: <strong>'+dTxt+'</strong>'+(dValid&&qLimitedNote(cfg)?' <span style="color:var(--orn);font-size:10px">(eingeschr\u00e4nkt)</span>':'')+
-      ' \u00b7 Verlust heute: <strong>'+(cfg.system.totalLossKwhDay||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kWh</strong> \u00b7 aktuell: <strong>'+(cfg.system.totalLossW||0)+' W</strong></div>'+
-      (sysAlert?'<div style="font-size:11px;margin-top:4px">'+tempAlertIcon(sysAlert)+' '+sysAlert+(cfg.system.hottest?' \u00b7 hei\u00dfester: '+cfg.system.hottest:'')+'</div>':'');
+    sys.innerHTML='<div class="vl">System temperature</div>'+
+      '<div style="font-size:12px;margin-top:4px">\u0394T String 1\u21942: <strong>'+dTxt+'</strong>'+(dValid&&qLimitedNote(cfg)?' <span style="color:var(--orn);font-size:10px">(limited)</span>':'')+
+      ' · Loss today: <strong>'+(cfg.system.totalLossKwhDay||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})+' kWh</strong> · now: <strong>'+(cfg.system.totalLossW||0)+' W</strong></div>'+
+      (sysAlert?'<div style="font-size:11px;margin-top:4px">'+tempAlertIcon(sysAlert)+' '+sysAlert+(cfg.system.hottest?' \u00b7 hottest: '+cfg.system.hottest:'')+'</div>':'');
   } else if(sys) {
     sys.style.display='none';
   }
@@ -847,7 +847,7 @@ function qLimitedNote(cfg){
 
 window.renderNodes=function(){
   var tb=document.getElementById('nTb'), keys=Object.keys(allNodes).sort();
-  if(!keys.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--mut);text-align:center;padding:16px">Daten-Tab zuerst \u00f6ffnen</td></tr>';return;}
+  if(!keys.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--mut);text-align:center;padding:16px">Open the Data tab first</td></tr>';return;}
   tb.innerHTML=keys.map(function(k){
     var n=allNodes[k], v=allData[k];
     var bc=n.type==='number'?'bn':(n.type==='boolean'?'bb':'bs');
@@ -877,10 +877,10 @@ window.renderLogs=function(){
   var keepScroll=c.scrollTop;
   var rows=f?allLogs.filter(function(l){return l.level===f}):allLogs;
   c.innerHTML=rows.length?rows.map(function(l){
-    return '<div class="le"><span class="lts">'+new Date(l.ts).toLocaleString('de-DE')+'</span>'+
+    return '<div class="le"><span class="lts">'+new Date(l.ts).toLocaleString('en-GB')+'</span>'+
       '<span class="llv l'+l.level+'">'+l.level+'</span>'+
       '<span class="lm">'+l.message.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></div>';
-  }).join(''):'<div style="color:var(--mut);padding:6px">Keine Eintr\u00e4ge</div>';
+  }).join(''):'<div style="color:var(--mut);padding:6px">No entries</div>';
   // Neueste stehen oben (unshift) – Auto-Scroll hält die Sicht oben, sonst Scrollposition behalten
   c.scrollTop=document.getElementById('aScrl').checked?0:keepScroll;
 };
@@ -892,16 +892,16 @@ window.loadSystem=function(){
     document.getElementById('sysInfo').innerHTML=[
       row('Adapter', s.adapter),
       row('Version', 'v'+s.version),
-      row('Ziel-IP', s.ip+':'+s.port),
-      row('Poll-Intervall', s.interval+' s'),
+      row('Target IP', s.ip+':'+s.port),
+      row('Poll interval', s.interval+' s'),
       row('Status', s.online?'<span class="sb on">Online</span>':'<span class="sb">Offline</span>'),
     ].join('');
     document.getElementById('sysHist').innerHTML=[
-      row('Sync aktiviert', s.historyEnable?'<span class="chip ck">ja</span>':'<span class="chip ce">nein (in Einstellungen aktivieren)</span>'),
+      row('Sync enabled', s.historyEnable?'<span class="chip ck">ja</span>':'<span class="chip ce">no (enable in settings)</span>'),
       row('Sync-Intervall', s.historyEnable?s.syncInterval+' Minuten':'\u2013'),
       row('InfluxDB-Instanz', '<code>'+s.influxInst+'</code>'),
-      row('PIKO Inbetriebnahme', s.pikoEpoch?s.pikoEpoch.substring(0,10):'noch nicht ermittelt'),
-      row('Letzter Sync', s.lastImported?new Date(s.lastImported).toLocaleString('de-DE'):'noch kein Sync'),
+      row('PIKO commissioning', s.pikoEpoch?s.pikoEpoch.substring(0,10):'not determined yet'),
+      row('Last sync', s.lastImported?new Date(s.lastImported).toLocaleString('en-GB'):'no sync yet'),
     ].join('');
   });
 };
@@ -909,19 +909,19 @@ window.loadSystem=function(){
 /* ── Ertrag / Monatsübersicht ── */
 function fmtKwh(v){
   if(v==null||v===undefined||isNaN(v)) return '–';
-  return v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+  return v.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
 }
 function fmtWh(v){
   if(v==null||v===undefined||isNaN(v)) return '–';
-  return Math.round(v).toLocaleString('de-DE');
+  return Math.round(v).toLocaleString('en-GB');
 }
 function fmtEur(v){
   if(v==null||v===undefined||isNaN(v)) return '–';
-  return v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+  return v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 }
 function fmtNum(v,d){
   if(v==null||v===undefined||isNaN(v)) return '–';
-  return v.toLocaleString('de-DE',{minimumFractionDigits:d||0,maximumFractionDigits:d||1});
+  return v.toLocaleString('en-GB',{minimumFractionDigits:d||0,maximumFractionDigits:d||1});
 }
 function yieldMsg(text){
   var el=document.getElementById('yieldMsg');
@@ -932,7 +932,7 @@ window.loadYields=function(){
   fetch(window.location.origin+'/api/yields').then(function(r){return r.json()}).then(function(j){
     yieldsData=j;
     renderYields();
-  }).catch(function(e){ yieldMsg('Fehler: '+e.message); });
+  }).catch(function(e){ yieldMsg('Error: '+e.message); });
 };
 
 function renderYields(){
@@ -953,13 +953,13 @@ function renderYields(){
       bits.push('History-Cache: '+yieldsData.historyFrom+' – '+yieldsData.historyTo);
     }
     if(yieldsData.backupPath) bits.push('Backup: '+yieldsData.backupPath);
-    if(yieldsData.influxBackup) bits.push('InfluxDB: '+(yieldsData.influxInstance||'aktiv')+' → Snapshot + yield.monthly (Retention)');
+    if(yieldsData.influxBackup) bits.push('InfluxDB: '+(yieldsData.influxInstance||'active')+' → Snapshot + yield.monthly (Retention)');
     hr.textContent=bits.join(' · ');
   }
 
   var years=yieldsData.years||[];
   var grid=yieldsData.grid||[];
-  var thead='<tr><th class="ymonth">Monat</th>';
+  var thead='<tr><th class="ymonth">Month</th>';
   years.forEach(function(y){ thead+='<th>'+y+'</th>'; });
   thead+='</tr>';
   document.querySelector('#y-grid thead').innerHTML=thead;
@@ -976,15 +976,15 @@ function renderYields(){
         if(wh===row.stats.min) cls+=' is-min';
         if(wh===row.stats.max) cls+=' is-max';
       }
-      tbody+='<td class="'+cls+'" data-year="'+y+'" data-month="'+row.month+'" title="'+(cell.source==='manual'?'Manuell':'Automatisch')+'">'+fmtWh(wh)+'</td>';
+      tbody+='<td class="'+cls+'" data-year="'+y+'" data-month="'+row.month+'" title="'+(cell.source==='manual'?'Manual':'Automatic')+'">'+fmtWh(wh)+'</td>';
     });
     tbody+='</tr>';
   });
 
-  tbody+='<tr class="sum-row"><td class="ymonth">Σ Jahr [Wh]</td>';
+  tbody+='<tr class="sum-row"><td class="ymonth">Σ Year [Wh]</td>';
   years.forEach(function(y){ tbody+='<td>'+fmtWh(yieldsData.yearTotals[y])+'</td>'; });
   tbody+='</tr>';
-  tbody+='<tr class="sum-row"><td class="ymonth">€ / Jahr</td>';
+  tbody+='<tr class="sum-row"><td class="ymonth">€ / year</td>';
   years.forEach(function(y){ tbody+='<td style="color:var(--grn)">'+fmtEur(yieldsData.yearEuro[y])+'</td>'; });
   tbody+='</tr>';
   tbody+='<tr class="sum-row"><td class="ymonth">kWh / kWp</td>';
@@ -1001,9 +1001,9 @@ function renderYields(){
   if(kpi&&years.length){
     var cy=years[years.length-1];
     kpi.innerHTML=[
-      '<div class="kpi"><div class="kl">Jahr '+cy+'</div><div class="kv">'+fmtWh(yieldsData.yearTotals[cy])+'</div><div class="ks">Wh gesamt</div></div>',
-      '<div class="kpi"><div class="kl">Jahr '+cy+' €</div><div class="kv" style="color:var(--grn)">'+fmtEur(yieldsData.yearEuro[cy])+'</div><div class="ks">bei '+String(s.feedInTariff||0.3925).replace('.',',')+' €/kWh</div></div>',
-      '<div class="kpi"><div class="kl">Jahr '+cy+'</div><div class="kv">'+(yieldsData.yearKwp[cy]!=null?fmtNum(yieldsData.yearKwp[cy],1):'–')+'</div><div class="ks">kWh/kWp</div></div>'
+      '<div class="kpi"><div class="kl">Year '+cy+'</div><div class="kv">'+fmtWh(yieldsData.yearTotals[cy])+'</div><div class="ks">Wh total</div></div>',
+      '<div class="kpi"><div class="kl">Year '+cy+' €</div><div class="kv" style="color:var(--grn)">'+fmtEur(yieldsData.yearEuro[cy])+'</div><div class="ks">at '+String(s.feedInTariff||0.3925).replace('.',',')+' €/kWh</div></div>',
+      '<div class="kpi"><div class="kl">Year '+cy+'</div><div class="kv">'+(yieldsData.yearKwp[cy]!=null?fmtNum(yieldsData.yearKwp[cy],1):'–')+'</div><div class="ks">kWh/kWp</div></div>'
     ].join('');
   }
   renderYieldChartControls();
@@ -1096,7 +1096,7 @@ function renderYieldChart(){
             label:function(ctx){
               var v=ctx.parsed.y;
               if(v==null) return ctx.dataset.label+': –';
-              return ctx.dataset.label+': '+v.toLocaleString('de-DE')+' '+yLabel;
+              return ctx.dataset.label+': '+v.toLocaleString('en-GB')+' '+yLabel;
             }
           }
         }
@@ -1138,7 +1138,7 @@ function bindYieldCells(){
 }
 
 function postYield(body){
-  yieldMsg('Speichere…');
+  yieldMsg('Saving…');
   fetch(window.location.origin+'/api/yields',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -1147,9 +1147,9 @@ function postYield(body){
     if(j.error) throw new Error(j.error);
     yieldsData=j.data||j;
     renderYields();
-    yieldMsg(j.message||'Gespeichert');
+    yieldMsg(j.message||'Saved');
     setTimeout(function(){yieldMsg('');},3000);
-  }).catch(function(e){ yieldMsg('Fehler: '+e.message); });
+  }).catch(function(e){ yieldMsg('Error: '+e.message); });
 }
 
 window.saveYieldSettings=function(){
@@ -1162,29 +1162,29 @@ window.saveYieldSettings=function(){
 };
 
 window.refreshYieldsAuto=function(){
-  yieldMsg('Berechne Monate aus Historie…');
+  yieldMsg('Calculating months from history…');
   postYield({action:'refreshAuto',force:true});
 };
 
 window.restoreYieldsBackup=function(){
-  if(!confirm('Backup wiederherstellen (Datei .bak oder ioBroker-Snapshot)?\n\nAktuelle Tabelle wird überschrieben.')) return;
-  yieldMsg('Stelle Backup wieder her…');
+  if(!confirm('Restore backup (.bak file or ioBroker snapshot)?\n\nThe current table will be overwritten.')) return;
+  yieldMsg('Restoring backup…');
   postYield({action:'restoreBackup'});
 };
 window.restoreYieldsInflux=function(){
-  if(!confirm('Monatserträge aus InfluxDB laden und mit der Tabelle zusammenführen?\n\nManuelle (blaue) Werte bleiben erhalten. Quelle: JSON-Snapshot, sonst yield.monthly')) return;
-  yieldMsg('Lade aus InfluxDB…');
+  if(!confirm('Load monthly yields from InfluxDB and merge with the table?\n\nManual (blue) values are kept. Source: JSON snapshot, otherwise yield.monthly')) return;
+  yieldMsg('Loading from InfluxDB…');
   postYield({action:'restoreFromInflux',mode:'merge'});
 };
 
 window.clearYieldsAuto=function(){
-  if(!confirm('Alle automatisch berechneten Monatswerte löschen?\n\nManuelle (blaue) Werte bleiben erhalten.')) return;
-  yieldMsg('Lösche Auto-Werte…');
+  if(!confirm('Delete all automatically calculated monthly values?\n\nManual (blue) values are kept.')) return;
+  yieldMsg('Deleting auto values…');
   postYield({action:'clearAuto'});
 };
 
 window.addYieldYear=function(){
-  var y=prompt('Jahr hinzufügen (z. B. 2010):','');
+  var y=prompt('Add year (e.g. 2010):','');
   if(!y) return;
   postYield({action:'addYear',year:parseInt(y)});
 };
@@ -1192,7 +1192,7 @@ window.addYieldYear=function(){
 window.fillYieldYears=function(){
   var from=yieldsData&&yieldsData.settings&&yieldsData.settings.pikoEpoch;
   var hint=from?from.substring(0,4):'2010';
-  if(!confirm('Alle Jahre von Inbetriebnahme ('+hint+') bis heute als Spalten hinzufügen?')) return;
+  if(!confirm('Add all years from commissioning ('+hint+') through today as columns?')) return;
   postYield({action:'fillYears'});
 };
 
@@ -1204,7 +1204,7 @@ window.exportYields=function(fmt){
   document.body.appendChild(a);
   a.click();
   a.remove();
-  yieldMsg('Download gestartet ('+(fmt==='csv'?'CSV':'JSON')+')');
+  yieldMsg('Download started ('+(fmt==='csv'?'CSV':'JSON')+')');
   setTimeout(function(){yieldMsg('');},3000);
 };
 
@@ -1214,14 +1214,14 @@ window.importYieldsFile=function(input){
   var reader=new FileReader();
   reader.onload=function(){
     var text=reader.result;
-    var mode=confirm('OK = Zusammenführen (bestehende manuelle Werte bleiben)\nAbbrechen = Ersetzen (Vorsicht!)')?'merge':'replace';
+    var mode=confirm('OK = Merge (keep existing manual values)\nCancel = Replace (caution!)')?'merge':'replace';
     var body={action:'import',mode:mode};
-    if(file.name.toLowerCase().endsWith('.csv')||text.indexOf(';')>=0||text.indexOf('Monat')===0){
+    if(file.name.toLowerCase().endsWith('.csv')||text.indexOf(';')>=0||text.indexOf('Monat')===0||text.indexOf('Month')===0){
       body.csv=text;
     } else {
-      try{ body.data=JSON.parse(text); }catch(e){ yieldMsg('Ungültige Datei: '+e.message); return; }
+      try{ body.data=JSON.parse(text); }catch(e){ yieldMsg('Invalid file: '+e.message); return; }
     }
-    yieldMsg('Importiere…');
+    yieldMsg('Importing…');
     postYield(body);
     input.value='';
   };

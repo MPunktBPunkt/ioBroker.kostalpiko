@@ -1,6 +1,6 @@
 {
   "name": "iobroker.kostalpiko",
-  "version": "0.6.32",
+  "version": "0.6.33",
   "description": "ioBroker adapter for Kostal PIKO solar inverters (HTTP scraping)",
   "author": {
     "name": "MPunktBPunkt",
