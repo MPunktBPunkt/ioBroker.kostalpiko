@@ -21,6 +21,8 @@ async function waitForObject(harness, relativeId, timeoutMs = 15000) {
 
 tests.integration(path.join(__dirname, '..'), {
     allowedExitCodes: [0],
+    // js-controller "dev" currently resolves to unpublished alpha deps; pin stable for CI
+    controllerVersion: '7.2.5',
     defineAdditionalTests({ suite }) {
         suite('Object structure', (getHarness) => {
             let harness;
